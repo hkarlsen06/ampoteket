@@ -319,8 +319,8 @@
 		</div>
 		{#if reviewLines.length}
 			<Dialog.Footer variant="sheet">
-				<p id={`${id}-selection-hint`} class="text-sm text-muted-foreground">{m.receiptSelection}</p>
-				<Button aria-describedby={`${id}-selection-hint`} type="submit" form={`${id}-form`} disabled={admin.status !== 'ready' || busy || loading || failed || !storageReady || wrongIdentity || Boolean(command && !pendingHere) || (!pendingHere && selectedCount === 0)}><ButtonLabel pending={busy} pendingLabel={m.working} label={pendingHere ? m.retryReceipt : m.recordReceipt} reserveLabels={[m.retryReceipt, m.recordReceipt]} /></Button>
+				<p id={`${id}-selection-hint`} class={['text-sm text-muted-foreground', selectedCount > 0 && 'invisible']}>{m.receiptSelection}</p>
+				<Button aria-describedby={selectedCount === 0 ? `${id}-selection-hint` : undefined} type="submit" form={`${id}-form`} disabled={admin.status !== 'ready' || busy || loading || failed || !storageReady || wrongIdentity || Boolean(command && !pendingHere) || (!pendingHere && selectedCount === 0)}><ButtonLabel pending={busy} pendingLabel={m.working} label={pendingHere ? m.retryReceipt : m.recordReceipt} reserveLabels={[m.retryReceipt, m.recordReceipt]} /></Button>
 			</Dialog.Footer>
 		{/if}
 	</Dialog.Content>

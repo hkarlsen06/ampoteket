@@ -48,7 +48,8 @@ a source note. A **planned receipt** belongs to one order: checking a line takes
 current outstanding quantity (never the original), and never more. A scan only
 highlights the matching line; it never selects a quantity or changes stock.
 The confirmation is «Registrer mottaket» for both receipt forms. Planned receipts
-show the selection requirement next to the confirmation button.
+show the selection requirement next to the confirmation button only while no line
+is selected. Its space stays reserved so the confirmation button does not move.
 Each line shows its product's drawer (or location note) so the delivery can be
 shelved from the sheet; a failed placement read only omits it.
 The full supplier name wraps in the scrolling receipt body; the short title, Close

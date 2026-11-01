@@ -425,7 +425,7 @@ export const nb = {
 		toggleSidebar: 'Vis eller skjul sidepanelet', closeSidebar: 'Lukk sidepanelet',
 		title: 'Admin | Ampoteket', heading: 'Admin', overview: 'Oversikt', cancel: 'Avbryt', navigation: 'Adminoppgaver', noScript: 'Slå på JavaScript for å bruke admin.',
 		loading: 'Laster …', unavailable: 'Utilgjengelig akkurat nå. Prøv igjen.',
-		signInRequired: 'Logg inn som administrator.', signIn: 'Logg inn', signOut: 'Logg ut', retry: 'Prøv igjen', continue: 'Fortsett', continueToAdmin: 'Gå til admin',
+		signIn: 'Logg inn', signOut: 'Logg ut', retry: 'Prøv igjen', continue: 'Fortsett', continueToAdmin: 'Gå til admin',
 		signingIn: 'Logger inn …', sending: 'Sender …', saving: 'Lagrer …', continuing: 'Fortsetter …', retrying: 'Prøver igjen …', lookingUp: 'Slår opp …', recording: 'Registrerer …', saved: 'Lagret',
 		groups: { daily: 'Daglig arbeid', shelf: 'Hylle og etiketter', reports: 'Rapporter', website: 'Nettsiden', access: 'Hjelp og tilgang' },
 		accessUnavailable: 'Admintilgangen kunne ikke sjekkes.',
@@ -911,7 +911,7 @@ export const nb = {
 			{
 				title: 'Hvor dataene ligger',
 				paragraphs: [
-					'Nettsiden kjøres på Cloudflare. Kjøp og lager ligger i en Supabase-database i Stockholm.'
+					'Nettsiden kjøres på Cloudflare. Kjøp og beholdning ligger i en Convex-database i Irland.'
 				]
 			},
 			{

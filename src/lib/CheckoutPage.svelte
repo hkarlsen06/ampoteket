@@ -202,7 +202,7 @@
 		{#if registered}<Alert.Title class="text-base font-semibold">{m.registered}</Alert.Title>{/if}
 		<Alert.Description class={registered ? undefined : 'text-base text-foreground'}>
 			{#if registered}{m.registeredNote}
-			{:else if busy === 'confirming'}{m.pending}
+			{:else if busy === 'confirming'}<span class="sr-only">{m.pending}</span>
 			{:else if confirmationAttempted}{m.confirming}
 			{:else if busy === 'preparing'}{m.preparing}
 			{:else if busy}<span class="sr-only">{m.loading}</span>

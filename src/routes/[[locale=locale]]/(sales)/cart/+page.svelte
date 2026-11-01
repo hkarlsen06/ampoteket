@@ -165,7 +165,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 	{/if}
-	<div class={[formStatus, 'text-muted-foreground']} aria-live="polite">{#if error}<Field.Error role={undefined}>{m.errors[error]}</Field.Error>{:else if resetDone}<p>{m.resetDone}</p>{:else if removed}<p>{m.removed}</p>{/if}</div>
+	<div class={formStatus} aria-live="polite">{#if error}<Field.Error role={undefined}>{m.errors[error]}</Field.Error>{:else if resetDone}<p class="sr-only">{m.resetDone}</p>{:else if removed}<p class="sr-only">{m.removed}</p>{/if}</div>
 	{#if $cart.status === 'ready' && $cart.lines.length === 0 && !$cart.activeAttempt}
 		<Empty.Root><Empty.Description>{m.empty}</Empty.Description></Empty.Root>
 	{:else if $cart.lines.length}

@@ -195,7 +195,11 @@
 {#snippet feedback(target: string | null)}
 	<div class={formStatus} aria-live="polite">
 		{#if outcomeTarget === target && outcome !== 'idle' && !wrongIdentity}
-			<Alert.Message appearance="inline" variant={successful ? 'default' : 'destructive'}>{m.feedback[outcome]}</Alert.Message>
+			{#if outcome === 'deactivated' && members?.some(member => member.id === target && !member.isActive)}
+				<span class="sr-only">{m.feedback.deactivated}</span>
+			{:else}
+				<Alert.Message appearance="inline" variant={successful ? 'default' : 'destructive'}>{m.feedback[outcome]}</Alert.Message>
+			{/if}
 			{#if pending && pendingTarget === target}
 				<div class={formActions}>
 					<Button type="button" variant="outline" disabled={busy || !storageReady || admin.status !== 'ready'} onclick={() => execute()}><ButtonLabel pending={busy} label={i18n.m.admin.retry} pendingLabel={i18n.m.admin.retrying} /></Button>

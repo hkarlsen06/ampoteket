@@ -29,7 +29,7 @@
 	}
 </script>
 <svelte:head><title>{m.signInTitle}</title></svelte:head>
-<AdminAuthCard heading={m.signIn} lede={admin.status === 'ready' || denied ? undefined : m.signInRequired}>
+<AdminAuthCard heading={m.signIn}>
 	{#if denied}
 		<Alert.Message appearance="inline" variant="destructive" role="alert">{admin.status === 'revoked' ? m.revoked : m.noAccess}</Alert.Message>
 		<Button type="button" variant="outline" class="justify-self-start" onclick={() => admin.signOut()}>{m.signOut}</Button>

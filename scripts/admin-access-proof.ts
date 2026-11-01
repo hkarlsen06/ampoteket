@@ -173,7 +173,7 @@ try {
 		await expect(deactivationDialog).toHaveAccessibleDescription(en.adminMembers.deactivateHint('Returning operator'));
 		await deactivationDialog.getByRole('button', { name: en.adminMembers.confirmDeactivate, exact: true }).click();
 		await expect(returnedRow.getByText(en.adminMembers.inactive, { exact: true })).toBeVisible();
-		await expect(returnedRow.getByText(en.adminMembers.feedback.deactivated, { exact: true })).toBeVisible();
+		await expect(returnedRow.locator('[aria-live="polite"]')).toContainText(en.adminMembers.feedback.deactivated);
 		// The deactivate button is gone once confirmed, so focus lands on the person's name.
 		await expect(returnedRow.getByText('Returning operator', { exact: true })).toBeFocused();
 		await returnedRow.getByRole('button', { name: en.adminMembers.reactivate, exact: true }).click();

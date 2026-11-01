@@ -116,7 +116,7 @@ labels always use the Norwegian, unprefixed address.
 | `/checkout/[id]` | Saved checkout, Vipps instructions, registration and retry ([page-checkout.md](page-checkout.md)) |
 | `/contact` | Contact us: the Discord invite, then volunteer contacts maintained at `/admin/contacts`. Linked from the header menu and footer; `/help` redirects here (posters and sent receipts). No page doc: [website-guide.md §4.5](website-guide.md#45-help-when-registration-cannot-be-completed), [volunteer directory protocol](api-contract.md#public-volunteer-directory), [`help_contacts`](datamodell.md#help_contacts) |
 | `/privacy` | What buyers' data the shop stores, where, and how to have contact details deleted; linked from the footer |
-| `/news`, `/news/[slug]` | Newsroom: the next three events, then published articles, and one article with its images, links, tagged volunteers and event ([page-news.md](page-news.md)). Linked from the hero, header menu and footer |
+| `/news`, `/news/[slug]` | Newsroom: published articles, then the next three events on phones or alongside them on desktop, and one article with its images, links, tagged volunteers and event ([page-news.md](page-news.md)). Linked from the hero, header menu and footer |
 | `/events`, `/events/[slug]` | Event calendar: a month grid with the month's events listed by day, and one event ([page-news.md](page-news.md)) |
 | `/admin` | Overview (with products others added since your last review), statistics, products, shelf, counts, labels, stock corrections, audit ([page-admin-stock.md](page-admin-stock.md), [page-labels.md](page-labels.md)) |
 | `/admin/orders` | Orders and receipts ([page-admin-orders.md](page-admin-orders.md)) |

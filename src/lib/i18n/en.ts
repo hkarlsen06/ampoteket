@@ -424,7 +424,7 @@ export const en: Messages = {
 		toggleSidebar: 'Toggle sidebar', closeSidebar: 'Close sidebar',
 		title: 'Admin | Ampoteket', heading: 'Admin', overview: 'Overview', cancel: 'Cancel', navigation: 'Admin tasks', noScript: 'Turn on JavaScript to use admin.',
 		loading: 'Loading …', unavailable: 'Unavailable right now. Try again.',
-		signInRequired: 'Sign in as an admin.', signIn: 'Sign in', signOut: 'Sign out', retry: 'Try again', continue: 'Continue', continueToAdmin: 'Go to admin',
+		signIn: 'Sign in', signOut: 'Sign out', retry: 'Try again', continue: 'Continue', continueToAdmin: 'Go to admin',
 		signingIn: 'Signing in …', sending: 'Sending …', saving: 'Saving …', continuing: 'Continuing …', retrying: 'Trying again …', lookingUp: 'Looking up …', recording: 'Recording …', saved: 'Saved',
 		groups: { daily: 'Daily work', shelf: 'Shelf and labels', reports: 'Reports', website: 'Website', access: 'Help and access' },
 		accessUnavailable: "Admin access couldn't be checked.",
@@ -902,7 +902,7 @@ export const en: Messages = {
 			{
 				title: 'Where the data is kept',
 				paragraphs: [
-					'The website runs on Cloudflare. Purchases and stock are kept in a Supabase database in Stockholm.'
+					'The website runs on Cloudflare. Purchases and stock are kept in a Convex database in Ireland.'
 				]
 			},
 			{
