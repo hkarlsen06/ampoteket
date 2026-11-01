@@ -13,7 +13,7 @@ suites, PostgREST regressions, restore rehearsals, browser modes against a local
 Supabase stack) is in git history up to commit `b83c41e`.
 
 CI (`.github/workflows/database.yml`) runs check, lint, unit tests and
-`./scripts/test-convex.sh`, then the `boundary`, `shop`, `checkout`, `admin`,
+`./scripts/test-convex.sh`, and the `boundary`, `shop`, `checkout`, `admin`,
 `admins`, `scanner`, `labels`, `statistics` and `news` browser modes. The results below
 distinguish local runs, CI and hosted verification.
 
@@ -21,6 +21,7 @@ distinguish local runs, CI and hosted verification.
 
 | Check | Last run | Result | Covers |
 | --- | --- | --- | --- |
+| Convex cutover | 2026-10-17 | PASS | Real-data import rehearsed on the development deployment, then imported into production and compared with the export, including every product balance and the stock projection. The owner signed in on the live site with an imported password. Deployment and import details: [Current state](AGENTS.md#current-state) |
 | `./scripts/test-convex.sh` | 2026-10-17 | PASS, 41 tests in 10 files | Disposable local Convex backend with `convex/` deployed and type-checked; `tests/convex/` through the native client: accounts (invitation link and sign-in, failed email retry, alike refusals, no self-deactivation, maintainer grant and revoke), statistics (registered sales, per-line rounding, attention order), checkout (Worker key only, frozen prices, exactly-once confirmation, recovery, contact erasure and 90-day retention), concurrency (stale counts, duplicate confirmations, duplicate request IDs, many sales of one product, mutual deactivation), the Supabase import, orders, seed, shelf and help contacts, news (an article and its event saved together, retry-safe and revision-guarded saves under overlap, permanent unique slugs, one event per article, drafts and their images private, unpublishing takes images down, feed and calendar cursors, input and image checks, bylines and image markers that must name the article's own images, staff-only writes), stock (counts, steps, idempotent retries, corrections, projection equals ledger, count batches, non-staff refusal) |
 | `./scripts/test-web.sh` and all 12 modes (`--shop`, `--checkout`, `--scanner`, `--admin`, `--admins`, `--statistics`, `--labels`, `--shelf`, `--orders`, `--drafts`, `--admin-help`, `--sidebar`) | 2026-10-17 | PASS, every mode in one sequential sweep; `--admins` then 4 more consecutive passes after the refresh-abort fix | The built Worker over trusted HTTPS against a disposable Convex backend in Firefox (WebKit too for the scanner): sign-in, refresh and revocation, the whole shop and checkout (exactly-once registration, staff recovery racing the buyer, lost responses), invitations and resets through the emailed single-use link, every admin screen including labels PDFs with decoded QR codes, counts, orders and statistics, at phone and desktop widths in both locales and themes |
 | `./scripts/test-web.sh --news` | 2026-10-30 | PASS | The built Worker against a disposable Convex backend in Firefox: one editor creates an article and its event with a re-encoded image placed between two paragraphs from the cursor, dragged below the text with the mouse and moved back with its button, the byline filled from the account, a link and a tagged volunteer; a save whose response is lost is resent unchanged and stored once; `/en/news`, the article (byline, image loaded between the paragraphs, link, person), the month calendar, the event and the editor at 360 and 1280 px without horizontal scroll; the image endpoint's type and cache headers; unpublishing answers 404 for both pages and the image. Text-only article cards in both locales and colour schemes at 360, 768 and 1280 px, news before events on phones and beside a narrower events column on desktop, keyboard navigation to the article, and a mixed photo/text feed in both schemes at 360 and 1280 px; no horizontal overflow. `bun run check`, `bun run check:scripts` and `bun run lint` passed |
@@ -42,17 +43,6 @@ simulator is not physical-device coverage. Android emulation was unavailable
 
 ## Open checks before launch
 
-- **Convex cutover:**
-  - The real-data import rehearsal on a separate Convex deployment
-    ([runbook-cutover.md §2](docs/runbook-cutover.md#2-rehearsal-owner-or-a-session-the-owner-trusts-days-before)).
-  - The cutover itself ([§3](docs/runbook-cutover.md#3-the-window-owner)).
-  - Live sign-in in production with a password imported from Supabase.
-  - Invitation and password-reset delivery from Convex through Resend to a real
-    mailbox.
-  - The backup and restore drill on Convex
-    ([backup runbook](docs/runbook-backup-restore.md)).
-- **CI on the Convex code:** the Validation workflow has not run on this branch;
-  it runs on the pull request or the cutover merge.
 - **Stock withdrawals/corrections:** real staff/non-staff browser write acceptance
   at 360 and 1280 px, including uncertain writes and a recount after an intervening
   count. Direct non-staff audit-page coverage.
@@ -70,8 +60,11 @@ simulator is not physical-device coverage. Android emulation was unavailable
 - **Email:** in the Supabase era, a real invitation and password reset sent
   through Supabase Auth SMTP reached an OsloMet (Microsoft 365) mailbox on
   2026-10-01, and the reset set a password. That proves the Resend domain, not the
-  Convex sender. Buyer receipt delivery, receipt-archive access, aligned message
-  headers (DKIM/SPF) and DMARC enforcement remain unverified.
+  Convex sender. Invitation and password-reset delivery from Convex to a real
+  mailbox, buyer receipt delivery, receipt-archive access, aligned message headers
+  (DKIM/SPF) and DMARC enforcement remain unverified.
+- **Restore:** the backup and restore drill on Convex
+  ([backup runbook](docs/runbook-backup-restore.md)).
 - **Repository and monitoring controls:** CI gating, deployment rollback, HTTPS
   and error-log changes are live. Provider settings confirm persisted logs with
   invocation logs off and query strings redacted. The reviewed native main-protection
