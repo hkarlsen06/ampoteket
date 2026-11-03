@@ -119,7 +119,7 @@ Commands that change stock, orders, storage, checkouts or membership take a
 `src/lib/catalog.ts` wraps the public catalog: lookups, single pages and complete
 traversal. Transport, shape and cursor errors stay errors, distinct from an empty result.
 
-- `catalog.page({ q?, categories?, conditions?, cabinetIds?, binIds?, binId?, afterCode?, limit? })`
+- `catalog.page({ q?, categories?, conditions?, cabinetIds?, binIds?, binId?, afterCode?, limit?, discover? })`
   returns `{ products, complete, nextAfterCode }`: active products in catalog
   order. The backend owns the order, from `catalogSort` in
   `src/lib/product-specifications.ts`: listed categories first, in that order, each
@@ -127,6 +127,14 @@ traversal. Transport, shape and cursor errors stay errors, distinct from an empt
   categories by name; uncategorised products last; ties by `name_nb`, then code
   ([order](page-catalog.md#3-url-and-matching-rules)). `limit` is 1–200 (default
   200; otherwise `INVALID_CATALOG_PAGE_SIZE`).
+- `discover: true` on an unfiltered query returns only positive recorded stock,
+  alternating one product per category before starting the next round, then
+  excluding unavailable rows.
+  Category order and order within each category follow the catalog order above.
+  Round positions and cursors are independent of stock, so sell-outs do not shift page boundaries.
+  Search, specification and location filters disable discovery. The default remains
+  the complete catalog, including zero and negative stock, for existing callers and
+  complete reads. The `/p` client requests discovery only when no filters are set.
 - `conditions` maps an attribute code to `{ eq }` or `{ min?, max? }` (numbers
   only). The backend validates the whole query before matching: more than 200
   search characters, more than 100 categories or duplicates raise
@@ -148,7 +156,7 @@ traversal. Transport, shape and cursor errors stay errors, distinct from an empt
 - Each row's `distinguishing` lists up to two attribute codes that tell it from active look-alikes: products in its category with the same primary value or, without one, the same normalized `name_nb`. Codes come in the category's order from `catalogSort`, then the rest by code; one is kept only if it splits members that still look alike, until all differ. A missing or empty value counts as different. Every member gets the same list, computed over the whole active catalog, so it is the same for a lookup, a filter or any page. Empty when nothing looks alike; members with no differing specification stay alike until one is entered. A code may name a value the row lacks.
 - To page, send `nextAfterCode` as `afterCode` with the same query and stop when
   `complete` is true. The next page starts after that product's current position in
-  the whole catalog order, so a cursor outside the current filter still works; a
+  the whole catalog order (category rounds for discovery), so a cursor outside the current filter still works; a
   cursor code that is no longer active raises `CATALOG_CURSOR_MISSING`, shown as a
   return-to-start error. If staff change a cursor product's primary value or name
   while someone pages, rows can repeat or be skipped: `readCatalogPage` rejects a

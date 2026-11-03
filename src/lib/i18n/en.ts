@@ -507,7 +507,7 @@ export const en: Messages = {
 		previousRead: "The catalog couldn't be updated. What you see may be out of date.",
 		retry: 'Try again', clearFilters: 'Clear all filters',
 		results: 'Parts', noMatches: 'No parts match your search.',
-		emptyCatalog: 'No parts in the catalog yet.', endOfBrowse: 'You have reached the end of the catalog.',
+		emptyCatalog: 'No parts in stock right now.', endOfBrowse: 'You have reached the end of the catalog.',
 		pagination: 'Catalog pages', next: 'Next page', firstPage: 'Back to the first page',
 		showMore: 'Show more', shownCount: (count: number) => count === 1 ? '1 part shown.' : `${count} parts shown.`,
 		errors: {

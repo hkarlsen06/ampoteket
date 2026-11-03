@@ -1,6 +1,6 @@
 # Ampoteket database design
 
-The data contract: model, invariants, precision, concurrency, access and functions. `convex/schema.ts` and the Convex functions in `convex/` are the final word on tables, fields, checks and behaviour: where any document disagrees with them, the code wins and the document has a bug. Production runs on Supabase until the cutover ([runbook-cutover.md](runbook-cutover.md)); the Supabase-era schema and SQL are in git history (last pre-migration commit `b83c41e`).
+The data contract: model, invariants, precision, concurrency, access and functions. `convex/schema.ts` and the Convex functions in `convex/` are the final word on tables, fields, checks and behaviour: where any document disagrees with them, the code wins and the document has a bug. Production runs on Convex since the cutover ([runbook-cutover.md](runbook-cutover.md)); the Supabase-era schema and SQL are in git history (last pre-migration commit `b83c41e`).
 
 ## 1. Domain decisions
 
@@ -266,7 +266,7 @@ Master-data writes go through `convex/lib/audit.ts` (`insertAudited`, `patchAudi
 
 | Query | Caller | Returns |
 | --- | --- | --- |
-| `catalog.page` | Public | One page (at most 200) of active products in catalog order with stock, last count, placement and specifications, filtered by search, categories, specifications, cabinets or bins ([details](api-contract.md#catalog-and-topology)). |
+| `catalog.page` | Public | One page (at most 200) of active products in catalog order with stock, last count, placement and specifications, filtered by search, categories, specifications, cabinets or bins; optional discovery mixes categories and includes only positive stock on an unfiltered query ([details](api-contract.md#catalog-and-topology)). |
 | `catalog.product` | Public | One active product by exact code, or null. |
 | `catalog.facets` | Public | Categories with active products and the specification values within the selected ones. |
 | `catalog.shelfMap` | Public | Live cabinets and bins with `has_products` (any assigned product, active or not). |

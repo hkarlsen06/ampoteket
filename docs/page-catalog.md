@@ -98,8 +98,17 @@ languages) or a formatted specification. A measurement also matches without the 
 before its unit (`10k`, `10kΩ` and `100n` find `10 kΩ` and `100 nF`). Substring only:
 no fuzzy ranking, no guessing from model names. Results keep the catalog order.
 
-**Order.** Categories in the standard picker order (`productTypes`), then other
-categories by name, then products without a category. Within a category, products sort
+**Default browsing.** With no text, category, specification or location selected,
+show only products with a recorded quantity greater than zero. Take one product
+from each category in turn, then repeat, preserving the order below within each
+category, and exclude unavailable rows after ordering. This is deterministic across
+pages and locales. Search and filters
+still include zero and negative balances in the ordinary catalog order. No shuffle
+or extra control is needed. The client requests `discover: true` for this view;
+complete-catalog reads retain every active product.
+
+**Order for search and filters.** Categories in the standard picker order
+(`productTypes`), then other categories by name, then products without a category. Within a category, products sort
 by its primary specification, the first entry of `categorySpecifications` (resistors by
 resistance, capacitors by capacitance, LEDs by colour; Miscellaneous has none), with
 products lacking that value after the rest; then by Norwegian name and code.
@@ -148,8 +157,8 @@ cover values below six fractional digits and beyond JavaScript's exact integer r
 | State | Page behavior |
 |---|---|
 | Facets loading | Rows and search work; only filter controls wait. |
-| Matching products | Results, with more appended; zero/negative balances stay visible. |
-| Empty catalog | Say no products are published, distinct from zero matches. |
+| Matching products | Results, with more appended; zero/negative balances stay visible in search and filtered views. |
+| No available stock | Say no parts are in stock, distinct from zero search matches. |
 | Zero matches | Keep the filters and offer to clear them. |
 | HTTP, network, decoding or paging failure | Unavailable with retry; keep query and previous rows. |
 | Camera denied or unknown QR | Manual entry stays usable in the scanner dialog. |

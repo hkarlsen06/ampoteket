@@ -509,7 +509,7 @@ export const nb = {
 		previousRead: 'Katalogen kunne ikke oppdateres. Det som vises, kan være utdatert.',
 		retry: 'Prøv igjen', clearFilters: 'Fjern alle filtre',
 		results: 'Deler', noMatches: 'Ingen deler passer søket.',
-		emptyCatalog: 'Ingen deler i katalogen ennå.', endOfBrowse: 'Du har kommet til slutten av katalogen.',
+		emptyCatalog: 'Ingen deler på lager akkurat nå.', endOfBrowse: 'Du har kommet til slutten av katalogen.',
 		pagination: 'Katalogsider', next: 'Neste side', firstPage: 'Til første side',
 		showMore: 'Vis flere', shownCount: (count: number) => count === 1 ? '1 del vises.' : `${count} deler vises.`,
 		errors: {

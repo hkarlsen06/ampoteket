@@ -2,7 +2,7 @@ import { isRecord } from './api';
 import { api, errorCode, type ConvexCaller } from './convex';
 import { messagesFor, specificationLabel, type Locale } from './i18n';
 import { formatMeasurementText, formatSpecificationNumber } from './format';
-import { CatalogQueryError, sortCatalogCategories, type CatalogFacets, type CatalogQuery } from './catalog-search';
+import { CatalogQueryError, hasCatalogFilters, sortCatalogCategories, type CatalogFacets, type CatalogQuery } from './catalog-search';
 import { compareDecimals, normalizeDecimal } from './decimal';
 export type { CatalogFacets } from './catalog-search';
 import type { CatalogAttribute, CatalogOffShelf, CatalogPlacement, CatalogProduct } from './catalog-types';
@@ -301,6 +301,7 @@ export async function readCatalogPage(
 	const query = options.query;
 	const raw = record(await read(() => client.query(api.catalog.page, {
 		limit,
+		...(query && !hasCatalogFilters(query) && options.binId === undefined ? { discover: true } : {}),
 		...(afterCode === undefined ? {} : { afterCode }),
 		...(options.binId === undefined ? {} : { binId: options.binId }),
 		...(query ? { q: query.q, categories: query.categories, cabinetIds: query.cabinetIds, binIds: query.binIds,

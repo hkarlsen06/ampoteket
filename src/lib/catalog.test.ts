@@ -81,6 +81,17 @@ function decode(rows: unknown) {
 	return parseCatalogProducts(structuredClone(rows));
 }
 
+test('only an unfiltered catalogue page requests discovery, including subsequent pages', async () => {
+	for (const params of ['', 'after=RES-A3F09', 'q=resistor', 'category=Resistors', 'eq.voltage=5']) {
+		const { client, calls } = pages([]);
+		await readCatalogPage(client, { query: parseCatalogQuery(new URLSearchParams(params)) });
+		expect(calls[0].args.discover).toBe(params === '' || params.startsWith('after=') ? true : undefined);
+	}
+	const { client, calls } = pages([]);
+	await readCompleteCatalog(client);
+	expect(calls[0].args.discover).toBeUndefined();
+});
+
 describe('look-alike products', () => {
 	const attributes = {
 		voltage: { label: 'Voltage', unit: 'V', value_type: 'number', value: '350', max: null },

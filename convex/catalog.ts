@@ -200,7 +200,7 @@ export const page = query({
 	args: {
 		q: v.optional(v.string()), categories: v.optional(v.array(v.string())), conditions: v.optional(v.record(v.string(), condition)),
 		cabinetIds: v.optional(v.array(v.string())), binIds: v.optional(v.array(v.string())), binId: v.optional(v.string()),
-		afterCode: v.optional(v.string()), limit: v.optional(v.number())
+		afterCode: v.optional(v.string()), limit: v.optional(v.number()), discover: v.optional(v.boolean())
 	},
 	handler: async (ctx, args) => {
 		const limit = args.limit ?? 200;
@@ -222,14 +222,35 @@ export const page = query({
 		}
 		// Drawer-to-cabinet only matters for a cabinet filter.
 		if (cabinetIds.length) for (const bin of await ctx.db.query('bins').collect()) if (bin.cabinet_id) binCabinets.set(bin.id, bin.cabinet_id);
+		const discover = args.discover && !searchTerms(q).length && !categories.length && !Object.keys(conditions).length
+			&& !cabinetIds.length && !binIds.length && args.binId === undefined;
+		const available = new Set<string>();
+		let ordered = all;
+		if (discover) {
+			const stocks = await Promise.all(all.map((item) => stockLevel(ctx, item.product.id)));
+			const rounds: Loaded[][] = [];
+			let category: string | null | undefined;
+			let round = 0;
+			for (const [index, item] of all.entries()) {
+				if (item.category !== category) { category = item.category; round = 0; }
+				(rounds[round] ??= []).push(item);
+				// Keep round positions independent of stock so sell-outs cannot shift a page boundary.
+				if (compareDecimals(stocks[index].quantity, '0') > 0) {
+					available.add(item.product.id);
+				}
+				round++;
+			}
+			ordered = rounds.flat();
+		}
 		let start = 0;
 		if (args.afterCode !== undefined) {
-			const index = all.findIndex((item) => item.product.code === args.afterCode);
+			const index = ordered.findIndex((item) => item.product.code === args.afterCode);
 			if (index < 0) fail('CATALOG_CURSOR_MISSING');
 			start = index + 1;
 		}
 		const terms = searchTerms(q);
-		const matches = all.slice(start).filter((item) => {
+		const matches = ordered.slice(start).filter((item) => {
+			if (discover && !available.has(item.product.id)) return false;
 			const binId = item.product.bin_id;
 			if (args.binId !== undefined && binId !== args.binId) return false;
 			if ((cabinetIds.length || binIds.length) && !(binId && (binIds.includes(binId) || cabinetIds.includes(binCabinets.get(binId) ?? '')))) return false;

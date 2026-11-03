@@ -7,7 +7,8 @@ import { ConvexHttpClient } from 'convex/browser';
 import { fieldLabel, captureFailure, proofEnvironment, waitForHydration } from './web-proof/harness';
 import { watchConvex } from './web-proof/convex-socket';
 import { seedDemoData, seedProductId, seedProductCode, seedBinId } from './seed-test-data';
-import { readCompleteCatalog } from '../src/lib/catalog';
+import { readCatalogPage, readCompleteCatalog } from '../src/lib/catalog';
+import { parseCatalogQuery } from '../src/lib/catalog-search';
 import { en } from '../src/lib/i18n/en';
 import { nb } from '../src/lib/i18n/nb';
 
@@ -116,16 +117,26 @@ try {
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(returnScroll);
 	// Comparing every row catches skipped or duplicated rows at each 50-row page boundary.
 	const expectedCodes = await catalogCodes();
-	assert.equal(expectedCodes.length, 1000);
-	for (let count = 100; count < expectedCodes.length;) {
+	const discoveryCodes: string[] = [];
+	const discoveryClient = new ConvexHttpClient(convexUrl, { logger: false });
+	const discoveryQuery = parseCatalogQuery(new URLSearchParams());
+	for (;;) {
+		const batch = await readCatalogPage(discoveryClient, { query: discoveryQuery, limit: 200 });
+		discoveryCodes.push(...batch.products.map((p) => p.code));
+		if (batch.complete) break;
+		discoveryQuery.after = batch.nextAfterCode!;
+	}
+	assert.ok(discoveryCodes.length < expectedCodes.length, 'Discovery excludes unavailable stock');
+	assert.ok(new Set(initialCodes.slice(0, 9).map((code) => code.split('-')[0])).size >= 6, 'Discovery opens with diverse component families');
+	for (let count = 100; count < discoveryCodes.length;) {
 		await page.evaluate(() => {
 			const pagination = document.querySelector('.pagination')!;
 			window.scrollTo(0, pagination.getBoundingClientRect().top + window.scrollY - window.innerHeight + 100);
 		});
-		count = Math.min(count + 50, expectedCodes.length);
+		count = Math.min(count + 50, discoveryCodes.length);
 		await expect(cards).toHaveCount(count);
 	}
-	assert.deepEqual(await cards.locator('.product-meta .font-mono').allTextContents(), expectedCodes);
+	assert.deepEqual(await cards.locator('.product-meta .font-mono').allTextContents(), discoveryCodes);
 	assert.equal(page.url(), catalogUrl);
 	await expect(page.getByRole('link', { name: 'Show more', exact: true })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Filters', exact: true }).click();
@@ -138,7 +149,7 @@ try {
 	await expect(cards).toHaveCount(50);
 	assert.deepEqual(await cards.locator('.product-meta .font-mono').allTextContents(),
 		expectedCodes.filter((code) => code.startsWith('RES-') || code.startsWith('CAP-')).slice(0, 50));
-	console.log('PASS: infinite scrolling retains SSR rows, order, URL and reading position, including Back; reaches all 1,000 parts; filtering resets the visible batch');
+	console.log('PASS: infinite scrolling retains SSR rows, order, URL and reading position, including Back; reaches every available part; filtering resets the visible batch');
 
 	await page.goto(`${origin}/en/p?category=Capacitors&eq.capacitance=0.000000000005`);
 	await expect(page.locator(`a[href='/en/p/${seedProductCode(5)}']`)).toBeVisible({ timeout: 30000 });
@@ -1044,7 +1055,7 @@ try {
 	await expect(manualPage.locator('.cards > li')).toHaveCount(100);
 	await expect(manualPage).toHaveURL(`${origin}/en/p`);
 	assert.equal(await manualPage.evaluate(() => window.scrollY), manualScroll, 'Keyboard append preserves scroll');
-	assert.deepEqual(await manualPage.locator('.cards .product-meta .font-mono').allTextContents(), expectedCodes.slice(0, 100));
+	assert.deepEqual(await manualPage.locator('.cards .product-meta .font-mono').allTextContents(), discoveryCodes.slice(0, 100));
 	await expect(showMore).toBeFocused();
 	await manual.close();
 	console.log('PASS: keyboard Show more appends ordered parts when IntersectionObserver is unavailable');
