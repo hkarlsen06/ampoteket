@@ -3,9 +3,9 @@
 Photographs by Hjalmar Karlsen, supplied for Ampoteket marketing. The PNGs are
 stored in Git LFS; run `git lfs pull` before rebuilding.
 
-These are the four selected, edited photographs as full-resolution, lossless
-**16-bit sRGB PNG** masters, rendered straight from the camera originals (no
-resizing, no intermediate JPEG, GPS metadata omitted).
+The site is built from full-resolution **16-bit sRGB PNG** masters. The original
+exports are in Google Drive under `09 Ampoteket/04 Kurs og profil/Bilder`.
+Keep those unchanged.
 
 | File | Camera source | Dimensions |
 |---|---|---|
@@ -14,12 +14,11 @@ resizing, no intermediate JPEG, GPS metadata omitted).
 | `IMG_0827-component-drawers.png` | `IMG_0827.DNG` | 3418 × 2757 |
 | `IMG_0834-storefront-angle.png` | `IMG_0834.JPG` | 4066 × 3100 |
 
-In 0834 the surveillance camera and its mounting plate above the window were removed
-with conventional clone retouching from nearby wall texture. No generative AI or
-upscaling was used. Its JPG source keeps its original compression limits.
-
-The originals and editing settings are kept by the photographer, outside this
-repository.
+The bench, drawers and storefront were color graded using ImageGen references.
+The instrument readings, labels and sign come from the photographs. Local
+ImageGen repairs remove glare and a magenta reflection from the right window
+in 0825 and tape and cracks from the glass in 0834. The camera above the
+storefront had already been cloned out with nearby wall texture.
 
 ## Rebuild the served derivatives
 
