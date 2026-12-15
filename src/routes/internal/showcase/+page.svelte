@@ -355,7 +355,7 @@
 {#snippet find()}
 	{@render title('Finn delen', 'left-[80px] top-[150px] w-[900px]')}
 	{@render body('Skann QR-koden på skuffen, eller slå opp koden i delekatalogen. Produktsiden viser pris, beholdning og hvor delen ligger.', 'left-[80px] top-[260px] w-[860px]')}
-	{@render chips(['Ingen konto', 'Ingen app', 'Norsk og engelsk', 'Mørk og lys modus'], 'left-[80px] top-[460px] w-[860px]')}
+	{@render chips(['Ingen konto', 'Ingen app', 'Norsk og engelsk'], 'left-[80px] top-[460px] w-[860px]')}
 {/snippet}
 
 {#snippet fill()}
