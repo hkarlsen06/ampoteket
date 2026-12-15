@@ -18,9 +18,9 @@ Hard constraints:
 - **Only published rows are public**, and an image is served only while a published
   article or event shows it. A failed read says unavailable with a retry, never
   "no news".
-- **The homepage links here only while an article is published**, with a secondary
-  button beside the catalog («Hva skjer»), not a live "next event": the homepage's one
-  read is a cached yes or no ([page-home.md](page-home.md#1-job-of-the-page)).
+- **The homepage links here only while an article is published**, with the
+  «Hva skjer» button. The [homepage](page-home.md#1-job-of-the-page) reads only
+  a cached yes or no.
 - **Times are Oslo wall time** at every width and in every browser time zone.
 - **Images reserve their box** from the stored width and height, so nothing shifts.
 - **Tagged people** are published volunteers from `/contact`. A name opens their

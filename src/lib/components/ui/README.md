@@ -42,9 +42,9 @@ Keep these when comparing with or updating from upstream:
   InputGroup. InputGroup takes the focus ring for the whole group; its inner input has
   none, embedded buttons keep their own. `Input` forwards a supplied `data-slot` so
   InputGroup selectors work. Field descriptions have no implicit margins.
-- **`Button`:** framed variants (`default`, `outline`, `night`) are square with
-  sans sentence-case labels, no mono or uppercase; `link` is link blue with no padding; `night` is the hero primary and `night-outline` its secondary;
-  only `default`/`sm`/`icon`/`icon-sm` sizes remain.
+- **`Button`:** framed variants (`default`, `outline`, `night-outline`) are square with
+  sans sentence-case labels. The `link` variant uses link blue with no padding.
+  Only `default`/`sm`/`icon`/`icon-sm` sizes remain.
 - **`ButtonLabel`** reserves idle and pending label sizes in overlapping grid cells;
   only the active label is exposed. `reserveLabels` covers save/retry alternatives.
 - **`Badge`** is a `rounded-sm` chip (never a pill), `text-sm`, with `success`/`warning` variants.

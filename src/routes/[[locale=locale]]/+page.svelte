@@ -7,7 +7,8 @@
 	import QrCodeIcon from 'phosphor-svelte/lib/QrCodeIcon';
 	import ArrowDownIcon from 'phosphor-svelte/lib/ArrowDownIcon';
 	import QuotesIcon from 'phosphor-svelte/lib/QuotesIcon';
-	import ArrowUpRightIcon from 'phosphor-svelte/lib/ArrowUpRightIcon';
+	import CpuIcon from 'phosphor-svelte/lib/CpuIcon';
+	import NewspaperIcon from 'phosphor-svelte/lib/NewspaperIcon';
 	import ClockIcon from 'phosphor-svelte/lib/ClockIcon';
 	import InstagramLogoIcon from 'phosphor-svelte/lib/InstagramLogoIcon';
 	import LinkedinLogoIcon from 'phosphor-svelte/lib/LinkedinLogoIcon';
@@ -61,7 +62,7 @@
 	function cancelHold() { clearTimeout(holdTimer); }
 
 	const openScanner = getContext<() => void>('scanner');
-	// On phones the scanner sits beside the catalog button; the floating trigger
+	// On phones the scanner starts in the hero; the floating trigger
 	// (Scanner.svelte) stays hidden until this one scrolls out of view.
 	let scanDock = $state<HTMLElement | null>(null);
 	let scanDocked = $state(true);
@@ -105,6 +106,7 @@
 		return () => observer.disconnect();
 	});
 
+	const statusLink = 'inline-flex min-h-11 items-center gap-2 text-night-foreground no-underline hover:underline @max-[19rem]:gap-1 md:min-h-12';
 	const stripLink = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm phone:gap-1 text-night-foreground/90 no-underline hover:text-night-foreground';
 	const stripLinks = $derived([
 		{ href: DISCORD_INVITE, label: m.links.discord, icon: DiscordLogo },
@@ -345,7 +347,7 @@
 			srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
 			alt={m.photos.workshop} fetchpriority="high" />
 	</div>
-	<div class="mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
+	<div class="@container mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
 		<div class="min-h-[47vw] md:min-h-[min(31vw,37rem)]">
 			<h1 id="hero-title" class="relative scroll-motion:sign-drop">
 				<img class="h-auto w-full" src="/brand/masthead.svg" alt={m.hero.title} width="796" height="129" />
@@ -353,32 +355,38 @@
 			<img class="chair absolute inset-x-0 top-[var(--room-top)] mx-auto h-auto w-full max-w-[120rem]"
 				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876" alt="" />
 		</div>
-		<div class="relative @container grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4">
+		<div class="grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4 @min-[56rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 			<div class="grid min-w-0 grid-cols-1 justify-items-start gap-5 md:gap-7">
 				<p class="max-w-[15em] text-[clamp(1.625rem,10vw,2.5rem)] leading-[1.05] tracking-[-0.045em] text-balance md:text-[clamp(1.625rem,3.15vw,4rem)]">{m.hero.lede}</p>
-				<div class={[formActions, 'w-full phone:gap-2']}>
+				<div class={[formActions, 'w-full phone:items-stretch phone:gap-2']}>
 					{#if data.salesOpen}
-						<Button variant="night" class="justify-between gap-4 px-3 wrap-anywhere phone:grow md:gap-10 md:px-5 lg:min-h-14 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowUpRightIcon} class="size-5 @max-[12rem]:hidden" weight="bold" /></Button>
-						<Button variant="night-outline" class="hidden grow justify-between px-3 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}>{i18n.m.scanner.action}<Icon icon={QrCodeIcon} class="size-5" /></Button>
+						<Button class={['wrap-anywhere px-6 phone:grow phone:px-3 [-webkit-touch-callout:none]', data.hasNews && 'phone:basis-full']} href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>
+							<Icon icon={CpuIcon} class="size-5" />{m.hero.parts}
+						</Button>
+						<Button variant="night-outline" class={['hidden grow px-3 no-js:hidden phone:inline-flex', data.hasNews && 'basis-32']} aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}>
+							<Icon icon={QrCodeIcon} class="size-5" />{i18n.m.scanner.action}
+						</Button>
 					{:else}
 						<Badge variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
 					{/if}
 					{#if data.hasNews}
-						<Button variant="night-outline" class="justify-between gap-4 px-3 phone:basis-full md:gap-10 md:px-5 lg:min-h-14" href={i18n.href('/news')}>{m.hero.news}<Icon icon={ArrowUpRightIcon} class="size-5" /></Button>
+						<Button variant="night-outline" class={['phone:px-3', data.salesOpen && 'phone:grow phone:basis-32 no-js:flex-none']} href={i18n.href('/news')}>
+							<Icon icon={NewspaperIcon} class="size-5" />{m.hero.news}
+						</Button>
 					{/if}
 				</div>
 			</div>
-			<a class="absolute bottom-0 left-1/2 hidden size-14 -translate-x-1/2 items-center justify-center text-foreground hover:text-primary @min-[60rem]:inline-flex" href={i18n.href('/') + '#workshop'} aria-label={m.hero.explore}>
+			<a class="hidden size-12 items-center justify-center text-foreground hover:text-primary @min-[56rem]:inline-flex" href={i18n.href('/') + '#workshop'} aria-label={m.hero.explore}>
 				<Icon icon={ArrowDownIcon} class="size-8" weight="light" />
 			</a>
-			<div class="flex flex-wrap items-center justify-between gap-x-1 text-sm md:flex-col md:items-end md:text-base">
-				<a href={MAZEMAP} target="_blank" rel="external noopener" class={stripLink}><img src="/mazemap.webp" alt="" width="18" height="18" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
-				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class={stripLink}>
+			<div class="flex flex-wrap items-center justify-between gap-x-1 text-sm @max-[19rem]:tracking-tight md:flex-col md:items-end md:text-base @min-[56rem]:flex-row @min-[56rem]:justify-self-end @min-[56rem]:gap-x-6">
+				<a href={MAZEMAP} target="_blank" rel="external noopener" class={statusLink}><img src="/mazemap.webp" alt="" width="20" height="20" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
+				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class="ml-auto {statusLink}">
 					<span class="grid no-js:hidden">
 						{#each [m.hero.open, m.hero.closed] as status (status)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">{status}</span>{/each}
 						<span class="col-start-1 row-start-1">{open === undefined ? '' : open ? m.hero.open : m.hero.closed}</span>
 					</span>
-					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[4em] border-transparent px-0 text-base md:w-[4.5em] md:text-xl whitespace-nowrap shadow-none no-js:hidden" />
+					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[4em] px-0 text-sm whitespace-nowrap md:w-[4.5em] md:text-base no-js:hidden" />
 					<span class="sr-only no-js:not-sr-only">{m.hero.hours}</span><span class="sr-only"> {i18n.m.newTab}</span>
 				</a>
 			</div>

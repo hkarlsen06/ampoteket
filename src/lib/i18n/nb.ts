@@ -710,7 +710,7 @@ export const nb = {
 		hero: {
 			title: 'Ampoteket',
 			lede: 'Studentenes elektronikkverksted på OsloMet.',
-			parts: 'Delekatalog',
+			parts: 'Se delekatalogen',
 			explore: 'Se verkstedet',
 			maintenance: 'Nettbutikken er stengt for vedlikehold',
 			news: 'Hva skjer',

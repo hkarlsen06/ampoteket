@@ -702,7 +702,7 @@ export const en: Messages = {
 		hero: {
 			title: 'Ampoteket',
 			lede: 'The student electronics workshop at OsloMet.',
-			parts: 'Parts catalog',
+			parts: 'Browse parts catalog',
 			explore: 'See the workshop',
 			maintenance: 'The shop is closed for maintenance',
 			news: "What's on",

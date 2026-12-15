@@ -310,7 +310,7 @@ try {
 	}
 	await page.setViewportSize({ width: 360, height: 640 });
 	await page.goto(`${origin}/en`);
-	// The hero docks the phone trigger beside the catalog button until it reaches the header;
+	// The hero docks the phone trigger until it reaches the header;
 	// the floating one is hidden from assistive technology meanwhile, so wait on the dock.
 	await expect(page.locator('[data-scanner-dock]')).toBeEnabled({ timeout: 30000 });
 	await expect(page.locator('[data-scanner-dock]')).toBeVisible();

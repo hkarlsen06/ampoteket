@@ -78,13 +78,16 @@ Let actions wrap with enlarged text.
 - The catalog is the primary action. Holding it for 600 ms opens `/admin`, a staff
   shortcut that still requires sign-in. When sales close, show the maintenance
   status and hide the buying controls, including shelf lookup.
-- Phones keep Scan beside the catalog. The floating trigger appears only once
-  Scan has passed fully under the header, including after rotation.
+- On phones with published news, Scan and «Hva skjer» share the row below
+  the catalog. The floating trigger appears only once Scan has passed fully
+  under the header, including after rotation.
 - «Hva skjer» links to [news](page-news.md) while an article is published (§1).
   A separate arrow jumps to the workshop on wide screens.
 
-Keep the MazeMap logo beside the PS126 link at every width. The hero shows the
-Oslo clock with Open/Closed text. Without JavaScript it links to the hours directly.
+Keep the MazeMap logo beside the PS126 link at every width. On phones the
+logo and Oslo clock align with the outer edges of the actions above. Show
+Open/Closed text beside the clock. Without JavaScript, show a link to the
+building hours in place of the clock and status.
 Green and red follow [OsloMet's building hours](https://student.oslomet.no/apningstider)
 (Mon–Fri 06–22, weekends 08–22, holidays unmodelled). These say nothing about staffing.
 
@@ -210,7 +213,7 @@ in Discord (Server Settings, Engagement, Server Widget).
 
 - LED cells only for the step numbers, the opening date and the clock; never on the
   printed label or the shelf diagram, which would imply displays the cabinets lack.
-- Keep circuit details to the hero, heading traces and timeline. Use one example code, `RES-00026`.
+- Use one example code, `RES-00026`.
 - One `h1`, an `h2` per section, `h3` inside. No «staff» in user-facing copy.
 - Check both languages at 320 × 568, 360 × 640, 768 and 1280, both OS preferences, and with
   JavaScript off. Also check short viewports at 320 × 256, 667 × 375 and 844 × 390,

@@ -16,9 +16,7 @@
 				destructive: "bg-destructive/10 hover:bg-destructive/20 dark:bg-destructive/20 text-destructive dark:hover:bg-destructive/30",
 				// Inline links: the link blue, like every other anchor; never brand red.
 				link: "text-link px-0 underline underline-offset-[0.15em] hover:decoration-2",
-				// The primary on the always-dark hero (`--night`), with the sign's red.
-				night: "bg-night-accent text-night hover:bg-[color-mix(in_oklab,var(--night-accent)_85%,white)]",
-				// The secondary beside it: the night text colour, a hairline frame and no marks.
+				// Secondary actions on the homepage photograph.
 				"night-outline": "border-[color-mix(in_oklab,var(--night-foreground)_35%,transparent)] bg-night text-night-foreground hover:bg-[color-mix(in_oklab,var(--night-foreground)_10%,var(--night))]",
 			},
 			size: {
@@ -30,7 +28,7 @@
 		},
 		// Square corners for the framed variants; links keep the text edge. After the size classes.
 		compoundVariants: [
-			{ variant: ["default", "outline", "night", "night-outline"], class: "rounded-none" },
+			{ variant: ["default", "outline", "night-outline"], class: "rounded-none" },
 			{ variant: "link", class: "px-0 font-normal" },
 		],
 		defaultVariants: {

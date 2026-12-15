@@ -95,7 +95,7 @@ assistive technology; icon-only controls keep localized accessible names.
 - **Content width** 72rem (80rem on the homepage), gutters 1.25rem (phone) / 2rem (≥ 48rem).
 - **One tight radius scale** from `--radius` (2px): `sm`/`md`/`lg` for controls,
   chips, menus and tooltips; `xl` (4px) for cards, dialogs and photo frames. `default`,
-  `outline` and `night` buttons are square. `rounded-full` only for inherently round
+  `outline` and `night-outline` buttons are square. `rounded-full` only for inherently round
   parts (switch, radio, slider thumb, dots), never for buttons or badges. LED cells
   and bin stickers keep their brand geometry. No page-specific radii.
 - **Vertical rhythm** in multiples of 0.5rem; sections separated by 4rem (phone) /
@@ -276,7 +276,8 @@ inline navigation in link blue (never brand red). `href` renders an anchor.
 Sizes are in [`ui/README.md`](../src/lib/components/ui/README.md); labels wrap. The default primary is a
 square **wireframe**: opaque 10% primary tint, primary hairline, `--primary-ink`
 sentence-case label and corner marks (also on `AlertDialog.Action`). `outline` is
-square without marks. Labels are never mono or capitalized. `variant="night"` is the solid red primary on the `--night` hero and `night-outline` (square, hairline, no marks) its secondary.
+square without marks. Labels are never mono or capitalized. The homepage hero
+uses `default` for the catalog and `night-outline` for secondary actions on the photograph.
 One primary per region: submits and page-level create are `default`, row actions
 `size="sm"` `outline`, cancel and disclosure `ghost`. Buyer back links are `link`
 buttons with a leading arrow icon; admin detail pages rely on the breadcrumb.
