@@ -68,8 +68,9 @@ JSON-LD (name, logo, address, Instagram, LinkedIn) for search results.
 
 ### 2.2 Hero
 
-The workshop at night spans the opening view. Keep both benches in frame
-on phones and keep the Ampoteket masthead behind the chair. Both copies of the photo
+The workshop at night spans the opening view. On phones, crop from the left
+to frame the lit workbench and window. Keep the Ampoteket masthead behind
+the chair. Both copies of the photo
 must use the same crop and resource. The chair outline in `app.css` depends on
 the framing of the [supplied hero edit](../assets/photos/README.md).
 The lettering moves behind it on document scroll where
@@ -87,11 +88,12 @@ Let actions wrap with enlarged text.
 - «Hva skjer» links to [news](page-news.md) while an article is published (§1).
   A separate arrow jumps to the workshop on wide screens.
 
-Keep the MazeMap logo beside the PS126 link at every width. On phones the
-logo and Oslo clock align with the outer edges of the actions above. Show
-Open/Closed text beside the clock. Without JavaScript, show a link to the
-building hours in place of the clock and status.
-Green and red follow [OsloMet's building hours](https://student.oslomet.no/apningstider)
+Keep the MazeMap logo beside PS126 at every width. On phones align the logo
+and red Oslo clock with the outer edges of the social icons below. Keep the street
+address and Open/Closed label available to screen readers. On wider screens
+show both and pair the label with a green or red clock. Without JavaScript,
+show a link to the building hours in place of the clock and status.
+The status follows [OsloMet's building hours](https://student.oslomet.no/apningstider)
 (Mon–Fri 06–22, weekends 08–22, holidays unmodelled). These say nothing about staffing.
 
 ### 2.3 «Verkstedet»

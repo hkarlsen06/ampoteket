@@ -103,6 +103,10 @@
 	]);
 	// Photograph derivatives from scripts/build-photos.ts.
 	const photoSrcset = (name: string) => photoWidths(name).map((width) => `/photos/${name}-${width}.webp ${width}w`).join(', ');
+	// Zoom in on taller phones, keeping the work lamp at 78% of the viewport.
+	const phoneRoomWidth = 'clamp(125vw, 120svh - 60vw, 200vw)';
+	const roomSizes = `(max-width: 40rem) ${phoneRoomWidth}, 100vw`;
+	const roomPhoto = 'h-auto w-full transition-none phone:w-[var(--room-width)] phone:max-w-none phone:translate-x-[calc(78vw-78%)]';
 
 	let code = $state('');
 	let shelfOpen = $state(false), shelfMounted = $state(false);
@@ -184,21 +188,22 @@
 	{/each}
 {/snippet}
 
-<section class="scheme-night relative isolate bg-background [--room-top:clamp(1rem,30svh-42vw,5rem)] md:[--room-top:min(2vw,2.4rem)]" aria-labelledby="hero-title">
+<section class="scheme-night relative isolate bg-background [--room-top:clamp(1rem,30svh-42vw,5rem)] phone:overflow-x-clip phone:[--room-top:clamp(0px,30svh-52vw,4rem)] md:[--room-top:min(2vw,2.4rem)]"
+	style:--room-width={phoneRoomWidth} aria-labelledby="hero-title">
 	<!-- Both layers share the same crop and image request. The chair sits in front
 	     of the lettering, even as the letters recede with the page. -->
 	<div class="absolute inset-x-0 top-[var(--room-top)] bottom-0 -z-10 mx-auto max-w-[120rem] overflow-clip mask-b-from-75%">
-		<img class="h-auto w-full mask-t-from-75% mask-b-from-65%"
-			srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="2000" height="1428"
+		<img class="{roomPhoto} mask-t-from-75% mask-b-from-65%"
+			srcset={photoSrcset('workshop')} sizes={roomSizes} src="/photos/workshop-1280.webp" width="2000" height="1428"
 			alt={m.photos.workshop} fetchpriority="high" />
 	</div>
-	<div class="@container mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
-		<div class="min-h-[47vw] md:min-h-[min(31vw,37rem)]">
+	<div class="@container mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere phone:pt-[calc(var(--room-top)+clamp(3vw,12svh-15vw,9vw))] md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
+		<div class="min-h-[47vw] phone:min-h-[calc(var(--room-width)*0.36)] md:min-h-[min(31vw,37rem)]">
 			<h1 id="hero-title" class="relative scroll-motion:sign-drop">
 				<img class="h-auto w-full" src="/brand/masthead.svg" alt={m.hero.title} width="796" height="129" />
 			</h1>
-			<img class="chair absolute inset-x-0 top-[var(--room-top)] mx-auto h-auto w-full max-w-[120rem]"
-				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="2000" height="1428" alt="" />
+			<img class="chair absolute inset-x-0 top-[var(--room-top)] mx-auto max-w-[120rem] {roomPhoto}"
+				srcset={photoSrcset('workshop')} sizes={roomSizes} src="/photos/workshop-1280.webp" width="2000" height="1428" alt="" />
 		</div>
 		<div class="grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4 @min-[56rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 			<div class="grid min-w-0 grid-cols-1 justify-items-start gap-5 md:gap-7">
@@ -224,14 +229,19 @@
 			<a class="hidden size-12 items-center justify-center text-foreground hover:text-primary @min-[56rem]:inline-flex" href={i18n.href('/') + '#workshop'} aria-label={m.hero.explore}>
 				<Icon icon={ArrowDownIcon} class="size-8" weight="light" />
 			</a>
-			<div class="flex flex-wrap items-center justify-between gap-x-1 text-sm @max-[19rem]:tracking-tight md:flex-col md:items-end md:text-base @min-[56rem]:flex-row @min-[56rem]:justify-self-end @min-[56rem]:gap-x-6">
-				<a href={MAZEMAP} target="_blank" rel="external noopener" class={statusLink}><img src="/mazemap.webp" alt="" width="20" height="20" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
+			<!-- Match the visible span of the four phone icons below, excluding their touch padding. -->
+			<div class="flex flex-wrap items-center justify-between gap-x-1 text-sm phone:w-full phone:max-w-56 phone:justify-self-center @max-[19rem]:tracking-tight md:flex-col md:items-end md:text-base @min-[56rem]:flex-row @min-[56rem]:justify-self-end @min-[56rem]:gap-x-6">
+				<a href={MAZEMAP} target="_blank" rel="external noopener" class={statusLink}>
+					<img src="/mazemap.webp" alt="" width="20" height="20" />
+					<span>{m.hero.room} <span class="phone:sr-only">· {m.hero.street}</span></span>
+					<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span>
+				</a>
 				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class="ml-auto {statusLink}">
-					<span class="grid no-js:hidden">
+					<span class="grid phone:sr-only no-js:hidden">
 						{#each [m.hero.open, m.hero.closed] as status (status)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">{status}</span>{/each}
 						<span class="col-start-1 row-start-1">{open === undefined ? '' : open ? m.hero.open : m.hero.closed}</span>
 					</span>
-					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[4em] px-0 text-sm whitespace-nowrap md:w-[4.5em] md:text-base no-js:hidden" />
+					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[4em] px-0 text-sm whitespace-nowrap phone:text-[var(--led-red)] md:w-[4.5em] md:text-base no-js:hidden" />
 					<span class="sr-only no-js:not-sr-only">{m.hero.hours}</span><span class="sr-only"> {i18n.m.newTab}</span>
 				</a>
 			</div>
