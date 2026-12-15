@@ -4,8 +4,8 @@
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
 
-/* Both tokens and dark: utilities follow the OS, with no persisted override. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Keep shadcn dark variants active even on a light device. */
+@custom-variant dark (&);
 @custom-variant phone (@media (max-width: 40rem));
 @custom-variant no-js (.no-js &);
 
@@ -18,7 +18,7 @@
 }
 
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
   --content-width: 72rem;
   --gutter: 1.25rem;
   --header-h: 64px;
@@ -37,7 +37,6 @@
   --popover-foreground: var(--foreground);
   --primary: #ff3c33;
   --primary-foreground: #000000;
-  /* Primary-coloured text on a light primary tint (wireframe buttons). */
   --primary-ink: #ff3c33;
   --secondary: #1a1a1c;
   --secondary-foreground: var(--foreground);
@@ -75,46 +74,18 @@
   --led-red: #ff3c33;
   --led-green: #2ee05a;
   --led-off: #1c1c1c;
-  /* The night surface: the landing page's photograph stages keep the dark scheme
-     in both colour schemes, like the LED cells and the printed label. True black,
-     so the night photographs fade into it without a grey veil. */
-  --night: #000000;
-  --night-foreground: #edf1f6;
-  --night-muted: #a1a1a8;
-  --night-border: #2a2a2d;
-  /* The lit accent on the night surface: the sign's red, in both schemes. */
-  --night-accent: #ff3c33;
-  --night-ring: #8fbbff;
+  /* The header and photographic stages put their cards on true black. */
+  --night: var(--background);
+  --night-foreground: var(--foreground);
+  --night-muted: var(--muted-foreground);
+  --night-border: var(--border);
+  --night-accent: var(--primary);
   /* The shelf graphic: a quiet Raaco-blue tint for the cabinet steel, its
      hairlines, and the drawer fronts. */
   --steel: #0c1424;
   --steel-seam: #22304b;
   --drawer: #15203a;
   --drawer-edge: #33446a;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --background: #ffffff;
-    --foreground: #0f141b;
-    --card: #ffffff;
-    --primary: #c63933;
-    --primary-foreground: #ffffff;
-    --primary-ink: #a8231c;
-    --secondary: #e7ebf0;
-    --muted-foreground: #4b586a;
-    --destructive: #b7221b;
-    --border: #c9d1db;
-    --input: #75808e;
-    --green: #1b6a31;
-    --link: #0a4dc8;
-    --shadow-card-color: rgb(0 0 0 / .12);
-    --focus-contrast: #0f141b;
-    --steel: #dde5ef;
-    --steel-seam: #b7c4d6;
-    --drawer: #ffffff;
-    --drawer-edge: #93a5bf;
-  }
 }
 
 @theme inline {
@@ -180,24 +151,12 @@
 }
 @keyframes meter-fill { to { clip-path: inset(0); } }
 
-/* The homepage header, hero and photo stages stay dark in both schemes. */
 @utility scheme-night {
-  --background: var(--night);
-  --card: var(--night);
-  --muted: var(--night-border);
-  --foreground: var(--night-foreground);
-  --muted-foreground: var(--night-muted);
-  --border: var(--night-border);
-  --primary: var(--night-accent);
-  --primary-ink: var(--night-accent);
-  --primary-foreground: var(--night);
-  --ring: var(--night-ring);
-  --focus-contrast: var(--night);
-  color: var(--foreground);
-  color-scheme: dark;
+  --card: var(--background);
+  --muted: var(--border);
 }
 
-/* Landing-page photo motion (docs/page-home.md §2.4). Everything below applies
+/* Landing-page photo motion (docs/page-home.md §2.2 and §2.4). Everything below applies
    only through `scroll-motion:`, so browsers without scroll-driven animations and
    reduced-motion visitors get the still layout. */
 @custom-variant scroll-motion {
@@ -205,6 +164,22 @@
     @supports (animation-timeline: view()) { @slot; }
   }
 }
+/* Outline in the workshop photograph's native frame. Only the top of
+   the chair can cross the masthead. */
+@utility chair {
+  pointer-events: none;
+  clip-path: polygon(46% 50%, 54% 19%, 54.7% 16.9%, 55.7% 15.5%, 56.8% 14.8%,
+    58% 14.6%, 59.1% 14.8%, 60.5% 15.2%, 61.5% 15.9%, 62.2% 17.3%,
+    62.6% 19.5%, 62.4% 24%, 60.5% 50%);
+}
+
+@utility sign-drop {
+  animation: sign-drop linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 50vh;
+}
+@keyframes sign-drop { to { transform: translateY(20%); } }
+
 /* A dark photograph switches on like a CRT: a dot, a line, then the picture.
    The line is drawn by the time the middle of a screen-tall photograph enters
    the viewport (cover 24%), so the picture opens from its first visible moment

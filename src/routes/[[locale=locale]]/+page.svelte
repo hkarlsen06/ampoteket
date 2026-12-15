@@ -5,12 +5,10 @@
 	import XIcon from 'phosphor-svelte/lib/XIcon';
 	import MapTrifoldIcon from 'phosphor-svelte/lib/MapTrifoldIcon';
 	import QrCodeIcon from 'phosphor-svelte/lib/QrCodeIcon';
-	import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon';
 	import ArrowDownIcon from 'phosphor-svelte/lib/ArrowDownIcon';
 	import QuotesIcon from 'phosphor-svelte/lib/QuotesIcon';
-	import PlusIcon from 'phosphor-svelte/lib/PlusIcon';
+	import ArrowUpRightIcon from 'phosphor-svelte/lib/ArrowUpRightIcon';
 	import ClockIcon from 'phosphor-svelte/lib/ClockIcon';
-	import NewspaperIcon from 'phosphor-svelte/lib/NewspaperIcon';
 	import InstagramLogoIcon from 'phosphor-svelte/lib/InstagramLogoIcon';
 	import LinkedinLogoIcon from 'phosphor-svelte/lib/LinkedinLogoIcon';
 	import MapPinIcon from 'phosphor-svelte/lib/MapPinIcon';
@@ -107,7 +105,7 @@
 		return () => observer.disconnect();
 	});
 
-	const stripLink = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm text-night-foreground/80 no-underline hover:text-night-foreground';
+	const stripLink = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm phone:gap-1 text-night-foreground/90 no-underline hover:text-night-foreground';
 	const stripLinks = $derived([
 		{ href: DISCORD_INVITE, label: m.links.discord, icon: DiscordLogo },
 		{ href: INSTAGRAM, label: m.links.instagram, icon: InstagramLogoIcon },
@@ -300,7 +298,7 @@
 	}
 
 	const homeWidth = pageContainer({ width: 'home' });
-	const sectionTitle = 'text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] tracking-[-0.035em]';
+	const sectionTitle = 'text-[clamp(2.375rem,1.45rem+3.7vw,5.25rem)] font-medium leading-[1.04] tracking-[-0.055em]';
 	const panelTitle = 'text-[clamp(1.5rem,1.25rem+1vw,2rem)] tracking-tight';
 	const panelList = 'm-0 list-none p-0';
 	const panelItem = 'flex items-baseline gap-4 py-3';
@@ -311,7 +309,7 @@
 	const leadText = 'text-[clamp(1.125rem,1rem+0.4vw,1.3125rem)] text-muted-foreground';
 	const stepTitle = 'text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] font-light tracking-tight';
 	const modelStage = 'row-start-1 aspect-square w-full max-w-[24rem] justify-self-center';
-	const headingTrace = 'relative mt-5 mb-8 mr-auto bg-primary data-horizontal:h-0.5 data-horizontal:w-14 after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rounded-full after:bg-primary';
+	const headingTrace = 'relative mt-6 mb-8 md:mt-8 md:mb-12 after:absolute after:inset-y-0 after:left-0 after:w-10 after:bg-primary';
 
 	// Search engines read the site name, logo, address and Instagram profile from this.
 	// `<` is escaped so copy can never close the script element. The tag is built here
@@ -339,99 +337,95 @@
 	{@html structuredData}
 </svelte:head>
 
-<section class="scheme-night bg-night" aria-labelledby="hero-title">
-	<div class={pageContainer({ width: 'home', class: 'grid grid-cols-1 items-center gap-6 pt-6 pb-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-8 md:py-16 lg:gap-12 lg:py-20' })}>
-		<div class="@container grid min-w-0 grid-cols-1 justify-items-start gap-4 lg:gap-6">
-			<h1 id="hero-title" class="w-full text-[clamp(2rem,18cqi,6.5rem)] leading-[0.98] tracking-[-0.04em]">
-				{m.hero.title} <span class="block text-night-accent">{m.hero.accent}</span>
-			</h1>
-			<p class="max-w-[var(--measure-lede)] text-base leading-normal text-night-foreground/80 md:text-lg lg:text-xl">{m.hero.lede}</p>
-			<div class={[formActions, 'mt-1 w-full phone:gap-2 lg:gap-4']}>
-				{#if data.salesOpen}
-					<Button variant="night" class="gap-2 px-2 phone:grow lg:gap-3 lg:min-h-14 lg:px-6 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowRightIcon} class="size-5" weight="bold" /></Button>
-					<Button variant="night-outline" class="hidden grow px-2 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}><Icon icon={QrCodeIcon} class="size-5" />{i18n.m.scanner.action}</Button>
-				{:else}
-					<Badge variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
-				{/if}
-				{#if data.hasNews}
-					<Button variant="night-outline" class="px-2 phone:basis-full lg:min-h-14 lg:px-6" href={i18n.href('/news')}><Icon icon={NewspaperIcon} class="size-5" />{m.hero.news}</Button>
-				{:else}
-					<Button variant="night-outline" class="px-2 phone:hidden lg:min-h-14 lg:px-6" href={i18n.href('/') + '#workshop'}>{m.hero.explore}<Icon icon={ArrowDownIcon} class="size-5" /></Button>
-				{/if}
-			</div>
-		</div>
-		<div class="relative isolate row-start-1 grid w-full place-items-center md:col-start-2" aria-hidden="true">
-			<div class="absolute inset-x-0 -inset-y-6 bg-[radial-gradient(circle,var(--night-border)_1px,transparent_1.25px)] bg-[size:16px_16px] mask-radial-from-50% mask-radial-to-75% md:-inset-x-8 md:-inset-y-16"></div>
-			<!-- Trim the black corners around the board so the grid continues behind it. -->
-			<img class="relative w-[min(90%,38svh)] -rotate-6 [clip-path:polygon(0_21%,14%_18%,15%_7%,47%_0,89%_0,100%_64%,100%_78%,12%_100%,0_44%)] md:w-[95%]" src="/circuit-768.webp"
-				srcset="/circuit-768.webp 768w, /circuit-1152.webp 1152w" sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 48vw, min(90vw,38svh)"
-				width="1152" height="768" fetchpriority="high" alt="" />
-			{#each ['top-0 left-0', 'top-0 right-0', 'bottom-0 left-0', 'bottom-0 right-0'] as corner (corner)}
-				<Icon icon={PlusIcon} class="absolute size-4 text-night-muted {corner}" />
-			{/each}
-		</div>
+<section class="scheme-night relative isolate bg-background [--room-top:clamp(1rem,30svh-42vw,5rem)] md:[--room-top:min(2vw,2.4rem)]" aria-labelledby="hero-title">
+	<!-- Both layers share the same crop and image request. The chair sits in front
+	     of the lettering, even as the letters recede with the page. -->
+	<div class="absolute inset-x-0 top-[var(--room-top)] bottom-0 -z-10 mx-auto max-w-[120rem] overflow-clip mask-b-from-75%">
+		<img class="h-auto w-full mask-t-from-75% mask-b-from-65%"
+			srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
+			alt={m.photos.workshop} fetchpriority="high" />
 	</div>
-	<div class="border-y border-night-border">
-		<div class={pageContainer({ width: 'home', class: 'flex flex-wrap items-center justify-between gap-x-6 py-2 text-sm md:py-3' })}>
-			<div class="flex grow flex-wrap items-center justify-between gap-x-2 md:gap-x-6 md:justify-start">
-				<a href={MAZEMAP} target="_blank" rel="external noopener" class={stripLink}><img src="/mazemap.webp" alt="" width="20" height="20" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
+	<div class="mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
+		<div class="min-h-[47vw] md:min-h-[min(31vw,37rem)]">
+			<h1 id="hero-title" class="relative scroll-motion:sign-drop">
+				<img class="h-auto w-full" src="/brand/masthead.svg" alt={m.hero.title} width="796" height="129" />
+			</h1>
+			<img class="chair absolute inset-x-0 top-[var(--room-top)] mx-auto h-auto w-full max-w-[120rem]"
+				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876" alt="" />
+		</div>
+		<div class="relative @container grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4">
+			<div class="grid min-w-0 justify-items-start gap-5 md:gap-7">
+				<p class="max-w-[15em] text-[clamp(1.625rem,10vw,2.5rem)] leading-[1.05] tracking-[-0.045em] text-balance md:text-[clamp(1.625rem,3.15vw,4rem)]">{m.hero.lede}</p>
+				<div class={[formActions, 'w-full phone:gap-2']}>
+					{#if data.salesOpen}
+						<Button variant="night" class="justify-between gap-4 px-3 phone:grow md:gap-10 md:px-5 lg:min-h-14 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowUpRightIcon} class="size-5" weight="bold" /></Button>
+						<Button variant="night-outline" class="hidden grow justify-between px-3 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}>{i18n.m.scanner.action}<Icon icon={QrCodeIcon} class="size-5" /></Button>
+					{:else}
+						<Badge variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
+					{/if}
+					{#if data.hasNews}
+						<Button variant="night-outline" class="justify-between gap-4 px-3 phone:basis-full md:gap-10 md:px-5 lg:min-h-14" href={i18n.href('/news')}>{m.hero.news}<Icon icon={ArrowUpRightIcon} class="size-5" /></Button>
+					{/if}
+				</div>
+			</div>
+			<a class="absolute bottom-0 left-1/2 hidden size-14 -translate-x-1/2 items-center justify-center text-foreground hover:text-primary @min-[60rem]:inline-flex" href={i18n.href('/') + '#workshop'} aria-label={m.hero.explore}>
+				<Icon icon={ArrowDownIcon} class="size-8" weight="light" />
+			</a>
+			<div class="flex flex-wrap items-center justify-between gap-x-1 text-sm md:flex-col md:items-end md:text-base">
+				<a href={MAZEMAP} target="_blank" rel="external noopener" class={stripLink}><img src="/mazemap.webp" alt="" width="18" height="18" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
 				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class={stripLink}>
 					<span class="grid no-js:hidden">
 						{#each [m.hero.open, m.hero.closed] as status (status)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">{status}</span>{/each}
 						<span class="col-start-1 row-start-1">{open === undefined ? '' : open ? m.hero.open : m.hero.closed}</span>
 					</span>
-					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[5em] border-night-border text-base whitespace-nowrap no-js:hidden" />
+					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[4em] border-transparent px-0 text-base md:w-[4.5em] md:text-xl whitespace-nowrap shadow-none no-js:hidden" />
 					<span class="sr-only no-js:not-sr-only">{m.hero.hours}</span><span class="sr-only"> {i18n.m.newTab}</span>
 				</a>
 			</div>
-			<nav class="grow md:grow-0" aria-label={m.links.label}>
-				<ul class="m-0 flex list-none flex-wrap items-center justify-around gap-x-2 p-0 md:gap-x-5 lg:gap-x-8">
+		</div>
+	</div>
+</section>
+
+<section id="workshop" class="border-t py-16 md:py-28" aria-labelledby="about-title">
+	<div class={pageContainer({ width: 'home', class: 'grid items-start gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
+		<div>
+			<h2 id="about-title" class={sectionTitle}>{m.about.title}</h2>
+			<nav class="mt-6" aria-label={m.links.label}>
+				<ul class="m-0 flex list-none flex-wrap items-center gap-x-5 p-0">
 					{#each stripLinks as link (link.href)}
 						<li><a href={link.href} target="_blank" rel="external noopener" class={stripLink}><Icon icon={link.icon} class="size-5" /><span class="max-lg:sr-only">{link.label}</span><span class="sr-only"> {i18n.m.newTab}</span></a></li>
 					{/each}
 				</ul>
 			</nav>
 		</div>
-	</div>
-</section>
-
-<section id="workshop" class="py-16 md:pb-24" aria-labelledby="about-title">
-	<div class={pageContainer({ width: 'home', class: 'grid items-start gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
-		<div>
-			<h2 id="about-title" class={sectionTitle}>{m.about.title}</h2>
-			<Separator class={headingTrace} />
-			<div class="grid gap-6">
-				<p class={leadText}>{m.about.body2}</p>
-				<dl class="m-0 grid w-full gap-y-4">
-					{#each m.about.facts as fact (fact.term)}
-						<div class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 lg:grid-cols-[7rem_minmax(0,1fr)]">
-							<dt class="text-sm text-muted-foreground">{fact.term}</dt>
-							<dd class="m-0">
-								{#if fact.chips}
-									<!-- Two names read faster as two tags than as a sentence. -->
-									<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
-										{#each fact.chips as chip (chip)}
-											<li>
-												{#if ASSOCIATION_SITES[chip]}
-													<Badge variant="outline" href={ASSOCIATION_SITES[chip]} target="_blank" rel="external noopener" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground no-underline hover:bg-muted">{chip}<span class="sr-only"> {i18n.m.newTab}</span></Badge>
-												{:else}
-													<Badge variant="outline" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground">{chip}</Badge>
-												{/if}
-											</li>
-										{/each}
-									</ul>
-								{:else}
-									{fact.value}
-								{/if}
-							</dd>
-						</div>
-					{/each}
-				</dl>
-			</div>
+		<div class="grid gap-8">
+			<p class="text-[clamp(1.5rem,2.5vw,2.5rem)] leading-[1.15] tracking-[-0.04em]">{m.about.body2}</p>
+			<dl class="m-0 grid w-full gap-y-4">
+				{#each m.about.facts as fact (fact.term)}
+					<div class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 lg:grid-cols-[7rem_minmax(0,1fr)]">
+						<dt class="text-sm text-muted-foreground">{fact.term}</dt>
+						<dd class="m-0">
+							{#if fact.chips}
+								<!-- Two names read faster as two tags than as a sentence. -->
+								<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+									{#each fact.chips as chip (chip)}
+										<li>
+											{#if ASSOCIATION_SITES[chip]}
+												<Badge variant="outline" href={ASSOCIATION_SITES[chip]} target="_blank" rel="external noopener" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground no-underline hover:bg-muted">{chip}<span class="sr-only"> {i18n.m.newTab}</span></Badge>
+											{:else}
+												<Badge variant="outline" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground">{chip}</Badge>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							{:else}
+								{fact.value}
+							{/if}
+						</dd>
+					</div>
+				{/each}
+			</dl>
 		</div>
-		<img class="aspect-[3/2] w-full rounded-xl object-cover object-[50%_30%]"
-			srcset={photoSrcset('workshop')} sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 46vw, 100vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
-			alt={m.photos.workshop} loading="lazy" decoding="async" />
 	</div>
 </section>
 

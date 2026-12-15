@@ -474,8 +474,6 @@
 	</div>
 {/snippet}
 
-<!-- Devices show the site in the viewer's own colour scheme, like the real one;
-     the stage around them stays dark. -->
 <main class="fixed inset-0 overflow-hidden bg-night">
 	<div class="absolute top-1/2 left-1/2 h-[900px] w-[1600px] overflow-hidden" style:transform="translate(-50%, -50%) scale({k})">
 		<canvas class="scheme-night absolute inset-0 size-full" width="320" height="180" aria-hidden="true" {@attach backdrop}></canvas>
@@ -514,7 +512,7 @@
 		{/if}
 
 		{#if i === TRACE}
-			<!-- Small pages from the admin, in the viewer's own colour scheme like the devices. -->
+			<!-- Small pages from the admin. -->
 			<div class="absolute inset-0" inert>
 				{#each traceTiles as tile, index (tile.head)}
 					<ul class="absolute top-[300px] grid w-[450px] divide-y divide-border rounded-2xl border border-night-border bg-background px-6 text-foreground shadow-2xl"

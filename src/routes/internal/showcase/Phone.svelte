@@ -77,7 +77,7 @@
 
 <div class="fixed inset-0 overflow-hidden bg-background text-foreground">
 	<div class="relative z-10 flex h-14 items-center justify-between border-b border-border bg-background px-5">
-		<picture><source srcset="/brand/wordmark-light.svg" media="(prefers-color-scheme: light)" /><img class="h-4" src="/brand/wordmark.svg" alt="Ampoteket" /></picture>
+		<img class="h-4" src="/brand/wordmark.svg" alt="Ampoteket" />
 		<span class="text-xs text-muted-foreground">ampoteket.no</span>
 	</div>
 	<!-- The screens follow each other like a feed. -->

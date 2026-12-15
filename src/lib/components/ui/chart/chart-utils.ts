@@ -1,16 +1,12 @@
 import { getContext, setContext, type Component, type Snippet } from "svelte";
 import type { Tooltip } from "layerchart";
 
-export const THEMES = { light: "(prefers-color-scheme: light)", dark: "(prefers-color-scheme: dark)" } as const;
-
 export type ChartConfig = {
 	[k in string]: {
 		label?: string;
 		icon?: Component;
-	} & (
-		| { color?: string; theme?: never }
-		| { color?: never; theme: Record<keyof typeof THEMES, string> }
-	);
+		color?: string;
+	};
 };
 
 export type ExtractSnippetParams<T> = T extends Snippet<[infer P]> ? P : never;

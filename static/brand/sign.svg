@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 32" fill="#ff3c33">
+  <path id="top" d="m3 2 2-2h12l2 2-2 2H5z"/>
+  <use href="#top" y="13"/>
+  <use href="#top" x="21"/>
+  <path id="left" d="m2 3 2 2v7l-2 2-2-2V5zm0 13 2 2v12l-2 2-2-2V18z"/>
+  <use href="#left" x="18"/>
+</svg>

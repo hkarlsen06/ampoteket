@@ -83,9 +83,9 @@ Keep these when comparing with or updating from upstream:
   anchor clips the trigger to the visual viewport when a keyboard covers it. Selected items keep
   a visible check. This project has no `CommandDialog` or `CommandLinkItem`.
 - **`Menubar`:** no interior scroll region; callers keep action lists short.
-- **`Sonner`:** `theme="system"`, semantic popover colours, localized container and
+- **`Sonner`:** `theme="dark"`, semantic popover colours, localized container and
   close labels, dismiss icon on the right.
-- **`Chart`** follows OS colour-scheme media queries in `ChartStyle`; `SalesChart`
+- **`Chart`** uses one color per series in `ChartStyle`. `SalesChart`
   is the example (accessible daily-data disclosure, no animation). **`Tabs`** keep
   hidden panels mounted.
 - **`ShelfDiagram`** (domain) uses Bits `Slider` directly for drawer resizing. Bits

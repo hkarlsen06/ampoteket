@@ -24,8 +24,8 @@ Hard constraints:
   homepage shows no quantities or prices.
 - **Readable and navigable without JavaScript**, including the language picker.
 - **First paint on bad wifi.** Keep the target below 30 KB for HTML and CSS,
-  with one small webfont. The circuit illustration has high fetch priority.
-  Photographs load lazily in reserved space. Defer the viewer and gzipped models
+  with one small webfont. Only the workshop photo has high fetch priority.
+  Other photos load lazily in reserved space. Defer the viewer and gzipped models
   until the equipment approaches the viewport. Data Saver keeps the posters.
 - Guests never start a staff session. The layout creates the Convex client for
   every page, but public pages start Auth and the `members.me`
@@ -40,16 +40,15 @@ Hard constraints:
 
 ## 2. Structure
 
-Sections below the hero open with their `h2` and a circuit trace under it. No
-eyebrows or section numbers.
+Sections below the hero open with their `h2`. No eyebrows or section numbers.
 
 ### 2.1 Header and footer (`+layout.svelte`)
 
-On the homepage the header stays dark. With 64rem of space, links jump to the
+With 64rem of space, links jump to the
 workshop, equipment, shelf lookup and membership sections.
 
-The header holds the wordmark, the cart icon (badge from `localStorage["ampoteket:cart"]`)
-and a menu button; it carries no Discord or Instagram links (those are the link strip, §2.2,
+The header holds the compact A sign, the cart icon (badge from `localStorage["ampoteket:cart"]`)
+and a menu button; it carries no Discord or Instagram links (those are in the workshop section, §2.3,
 and the footer). Above 40rem, Admin, catalog (storefront) and cart are icon-only header links with
 tooltips; catalog and cart sit in a gapless pair. The menu holds News, Calendar, Contact, scanning and the language picker. At phone
 widths, catalog and Admin move into the menu and scanning follows the placement below.
@@ -67,10 +66,14 @@ JSON-LD (name, logo, address, Instagram, LinkedIn) for search results.
 
 ### 2.2 Hero
 
-The headline scales with its column, beside a decorative seven-segment circuit
-illustration on desktop and below it on phones. Keep both on a still black field.
-The board yields height on short phones so the catalog and Scan fit on the first
-screen down to 320 × 568. Let actions wrap with enlarged text.
+The workshop at night spans the opening view. Keep both benches in frame
+on phones and keep the Ampoteket masthead behind the chair. Both copies of the photo
+must use the same crop and resource. The chair outline in `app.css` depends on
+the original frame. The lettering moves behind it on document scroll where
+supported and stays still with reduced motion.
+
+Keep the catalog and Scan on the first screen down to 320 × 568.
+Let actions wrap with enlarged text.
 
 - The catalog is the primary action. Holding it for 600 ms opens `/admin`, a staff
   shortcut that still requires sign-in. When sales close, show the maintenance
@@ -78,19 +81,18 @@ screen down to 320 × 568. Let actions wrap with enlarged text.
 - Phones keep Scan beside the catalog. The floating trigger appears only once
   Scan has passed fully under the header, including after rotation.
 - «Hva skjer» links to [news](page-news.md) while an article is published (§1).
-  Otherwise larger screens offer a jump to the workshop.
+  A separate arrow jumps to the workshop on wide screens.
 
-The strip below the actions links PS126 at Pilestredet 35 to MazeMap and shows the
+Keep the MazeMap logo beside the PS126 link at every width. The hero shows the
 Oslo clock with Open/Closed text. Without JavaScript it links to the hours directly.
 Green and red follow [OsloMet's building hours](https://student.oslomet.no/apningstider)
 (Mon–Fri 06–22, weekends 08–22, holidays unmodelled). These say nothing about staffing.
-The same strip holds Discord, Instagram, Google Maps and LinkedIn. Below 64rem
-keep their names available to screen readers.
 
 ### 2.3 «Verkstedet»
 
-Introduce the room beside the workshop photograph. Name The Resistance and
-RoboMEK as the student operators and MEK at OsloMet as the department.
+Introduce the room. Name The Resistance and RoboMEK as the student operators
+and MEK at OsloMet as the department. Link Discord, Instagram, Google Maps
+and LinkedIn. Below 64rem keep their names available to screen readers.
 
 ### 2.4 «Utstyr og aktiviteter»
 
@@ -126,7 +128,7 @@ night frame with the three steps (find, pay in Vipps, register). Recovery lives 
 ([checkout-recovery.md](checkout-recovery.md)).
 
 Beside the lookup Card sits a printed example label with the renderer's proportions and
-white background in both schemes. `static/labels/home-{nb,en}.svg` are exports from
+white background. `static/labels/home-{nb,en}.svg` are exports from
 `src/lib/labels/render.ts` (`prepareLabels`, `proportionalLabelSettings(45)`, one copy,
 cut guides) for the real `RES-00026` part; the QR encodes `ampoteket.no/p/RES-00026`.
 Regenerate them with the same helpers when the example or print layout changes; static
@@ -210,7 +212,7 @@ in Discord (Server Settings, Engagement, Server Widget).
   printed label or the shelf diagram, which would imply displays the cabinets lack.
 - Keep circuit details to the hero, heading traces and timeline. Use one example code, `RES-00026`.
 - One `h1`, an `h2` per section, `h3` inside. No «staff» in user-facing copy.
-- Check both languages at 320 × 568, 360 × 640, 768 and 1280, both schemes, and with
+- Check both languages at 320 × 568, 360 × 640, 768 and 1280, both OS preferences, and with
   JavaScript off. Also check short viewports at 320 × 256, 667 × 375 and 844 × 390,
   enlarged text, and rotation.
 

@@ -708,9 +708,8 @@ export const nb = {
 			'Ampoteket er elektronikkverkstedet i Pilestredet 35, drevet av studenter. Loddeplasser, oscilloskop, to 3D-printere og en delehylle du handler fra selv.',
 		nav: { label: 'På denne siden', workshop: 'Verkstedet', equipment: 'Utstyr', shelf: 'Delehylla', join: 'Bli med' },
 		hero: {
-			title: 'Fra idé til',
-			accent: 'kretskort.',
-			lede: 'Ampoteket er studentenes elektronikkverksted på OsloMet. Her kan du lodde, 3D-printe og plukke deler rett fra hylla.',
+			title: 'Ampoteket',
+			lede: 'Studentenes elektronikkverksted på OsloMet.',
 			parts: 'Delekatalog',
 			explore: 'Se verkstedet',
 			maintenance: 'Nettbutikken er stengt for vedlikehold',
@@ -724,7 +723,7 @@ export const nb = {
 			hours: 'OsloMets åpningstider',
 			hoursSource: 'https://student.oslomet.no/apningstider',
 		},
-		/** The links beneath the circuit board; brand names stay as written. */
+		/** The links below the workshop; brand names stay as written. */
 		links: { label: 'Finn oss', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:

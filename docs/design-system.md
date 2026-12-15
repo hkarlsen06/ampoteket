@@ -22,22 +22,21 @@ webshop template. Three principles decide most questions:
 
 ## 2. Colour
 
-**The theme follows the operating system.** Dark is the base; `@media
-(prefers-color-scheme: light)` swaps the tokens for daylight. There is no toggle.
-The `dark:` variant also follows the media query. Verify both schemes when you
-change a token.
+**The website is dark on every device.** The `dark:` variant is
+unconditional. Check with the device set to light too. Printed labels and
+their previews keep white paper.
 
 Exact values live in `src/app.css`; `@theme inline` maps them to utilities such as
 `bg-card`, `text-muted-foreground` and `border-input`. Use the utility, never
-`[var(--…)]`. Raw hex appears in `app.css` and nowhere else (plus the two
-`theme-color` tags in `src/app.html`, §6).
+`[var(--…)]`. Raw hex appears in `app.css` and nowhere else (plus the
+`theme-color` tag in `src/app.html`, §6).
 
 | Token | Role |
 |---|---|
 | `--background`, `--card`/`--popover` | Page; header, footer, panels |
 | `--secondary`/`--muted`/`--accent` | Secondary surfaces and hover. **`--muted` is a surface**; secondary text uses `--muted-foreground` |
 | `--border`, `--input` | Hairlines; form-control outlines |
-| `--foreground`, `--muted-foreground` | Body and secondary text (≥ 4.5:1 in both schemes) |
+| `--foreground`, `--muted-foreground` | Body and secondary text (≥ 4.5:1 under both device preferences) |
 | `--primary` / `--primary-foreground` / `--primary-ink` | Primary actions only, in brand red; `--primary-ink` is the wireframe button's text |
 | `--destructive` | Errors, «Tomt» |
 | `--green` (`text-success`) | Positive state, «På lager» |
@@ -45,7 +44,7 @@ Exact values live in `src/app.css`; `@theme inline` maps them to utilities such 
 | `--ring` / `--focus-contrast` | The two focus-ring layers (§5 Focus) |
 | `--link` | Inline links |
 | `--overlay`, `--shadow-card-color` | Dialog backdrop; `shadow-card` under floating surfaces |
-| `--led-cell`, `--led-red`, `--led-green`, `--led-off` | LED cells (same in both schemes) |
+| `--led-cell`, `--led-red`, `--led-green`, `--led-off` | LED cells |
 | `--paper` / `--ink` | A depicted printed bin label |
 | `--night`, `--night-*` | Black homepage header, hero and photograph stages and the text, borders, links and red accent on them |
 | `--steel`, `--steel-seam`, `--drawer`, `--drawer-edge` | The shelf graphic's cabinet steel and drawer fronts |
@@ -67,7 +66,7 @@ Rules:
 
 | Role | Face | Sizes (mobile → desktop) |
 |---|---|---|
-| Homepage headline | System sans 800, tracking −0.04em, line-height 0.98 | 2rem → 6.5rem, sized to its column |
+| Homepage name | `masthead.svg` with the name as alt text | Across the workshop image |
 | Operational page / section heading | `pageHeading` / `sectionHeading` from `#lib/ui.js` | 1.875 → 2.25rem / 1.25 → 1.5rem |
 | Section heading (h2) / sub-heading (h3) | System sans 700 / 650 | 1.5 → 2rem / 1.125 → 1.25rem |
 | Body | System sans 400, line-height 1.55 | 1rem → 1.0625rem, max `--measure` |
@@ -146,7 +145,7 @@ room. Page specs (`docs/page-*.md`) describe the phone layout first.
   `inputmode="decimal"`). The focused field and its actions stay visible above the
   keyboard.
 
-**Verify every UI change** at 360 and 1280 px, both colour schemes, both languages
+**Verify every UI change** at 360 and 1280 px, both OS preferences, both languages
 (Norwegian runs long), with long product names; on the phone also with the keyboard
 open on each form. Confirm zero horizontal page scroll and whole focus rings (§5).
 
@@ -169,6 +168,7 @@ or suppresses it.
 - **Scroll-linked motion is homepage-only**, driven by native document scroll,
   reversing with it, with a still fallback for reduced motion or no
   `animation-timeline` support. The complete list:
+  - the homepage name receding behind the chair from 48rem;
   - bench photograph power-on (switches on like a CRT);
   - P2S printer rotation, plus a hover-follow tilt within its range;
   - soldering-iron movement from holder to board, with the withdrawn iron following
@@ -176,7 +176,7 @@ or suppresses it.
   - header scroll meter, a primary hairline filling along the header's bottom edge
     (`scroll-meter` in `app.css`), unlit without support, hidden for reduced motion.
 
-  CSS lives in `app.css` (`scroll-motion:` variant, `power-on`). CSS owns the
+  CSS lives in `app.css` (`scroll-motion:` variant, `sign-drop`, `power-on`). CSS owns the
   reduced-motion fallback; details in [page-home.md](page-home.md). Nothing else moves with scroll.
 - **Anchors respect the header.** `scroll-padding-top` in `app.css` keeps anchors
   and focus targets below it. Account for any new sticky surface in the scroll padding.
@@ -209,7 +209,7 @@ or suppresses it.
 Sections open with a heading that names their content. No eyebrow labels above it,
 no numbered section indices («01», «02») beside it, no italic accent words inside it.
 Mono is for data (codes, quantities, money), never for labels or captions. Page
-backgrounds are true black (dark) or white (light), never a tinted off-white.
+backgrounds are true black.
 Add an introductory paragraph only when it adds context beyond the heading and
 content. A full-width band (`Separator` lines across the page, standard padding) may mark
 an act on a long page; use one per page at most, and nothing inside it gets a second
@@ -342,9 +342,8 @@ decorative transparent WebP per category (source notes:
 use a generic IC. Callers reserve its dimensions; no animation, no bordered surface.
 
 **Header and menu:** one DOM with CSS-only presentation (`Collapsible.Content
-forceMount`). The row holds the wordmark, icon-only links (Admin; catalog and cart as a
-gapless pair) and a 48 px menu button; Discord and Instagram live in the homepage's link strip and the footer,
-not the header. The menu holds Contact at every width; at
+forceMount`). The row holds the home link (§6), icon-only links (Admin; catalog and cart as a
+gapless pair) and a 48 px menu button; Discord and Instagram live in the workshop section and the footer. The menu holds Contact at every width; at
 ≤ 40rem the catalog and Admin links join it above Contact. It floats over the page (a 16rem panel
 on desktop, full width at ≤ 40rem) and closes on Escape, outside tap or navigation;
 with `html.no-js` it is the header's second row, so links work without JavaScript.
@@ -363,8 +362,7 @@ it stays on one line at 360 px. Behaviour in
 [page-admin-stock.md](page-admin-stock.md#overview-and-statistics).
 
 **Bin label:** a depicted label is an export from the real print renderer
-([page-labels.md](page-labels.md)), black on white with its QR quiet zone intact in
-both schemes, with alt text naming the code and specifications.
+([page-labels.md](page-labels.md)), black on white with its QR quiet zone intact, with alt text naming the code and specifications.
 
 **Focus:** `:focus-visible` is two layers everywhere: a 2 px `--ring` outline (link
 blue, 2 px offset) plus a 2 px `--focus-contrast` box-shadow. An element with its own
@@ -384,14 +382,15 @@ zoom (450 ms, user-initiated) is the one spatial transition.
   except the named §4.2 regions. `:focus-visible` needs 4 px of clearance.
 
 `bun run check:ink` enforces the SVG rule and lists every clipping declaration for
-review. Then tab through every control at 360 and 1280 px in both schemes and
+review. Then tab through every control at 360 and 1280 px under both device preferences and
 confirm each focus ring is whole.
 
 ## 6. Brand assets
 
 | Use | File (`static/brand/`) |
 |---|---|
-| Header wordmark | `wordmark.svg`: lit segments only, up to 11rem wide (9rem on phones). `wordmark-light.svg` (same paths, light-theme fills) replaces it under `prefers-color-scheme: light` through `<picture>` except on the always-dark homepage header |
+| Homepage | Compact `sign.svg` in the header and `masthead.svg` over the workshop |
+| Other headers | `wordmark.svg`: lit segments only, up to 11rem wide (9rem on phones) |
 | Mark | `mark-square-{180,64}.png`: touch icon, favicon and footer/admin mark |
 
 The designer SVGs in `assets/brand/` are Inkscape sources, not served; see
@@ -399,8 +398,8 @@ The designer SVGs in `assets/brand/` are Inkscape sources, not served; see
 its `alt` «Ampoteket» renders in the link's own type.
 
 **Link previews:** each page adds its own `og:title` and `og:description` beside its
-`<title>`; the locale layout emits the rest. The two `theme-color` tags in
-`src/app.html` repeat the surface token per scheme; change them with `app.css`.
+`<title>`; the locale layout emits the rest. Keep the `theme-color` tag in
+`src/app.html` in sync with `--card`.
 
 ### 6.1 Photographs
 
@@ -413,13 +412,12 @@ needs verified rights for every use and crop; a credit alone is not enough.
   a `<figcaption>` naming the photographer, plus a source link when external.
 - **Sized for its slot.** `bun scripts/build-photos.ts` builds WebP derivatives into
   `static/photos/`, selected with `srcset`/`sizes`, in a CSS-sized box. A phone's
-  download stays ≤ 100 KB. Photographs load lazily. Reserve high priority for the circuit illustration.
+  download stays ≤ 100 KB. The workshop hero gets high priority. Other photos load lazily.
 - **Text on a photograph needs a guaranteed dark field.** Text sits only over dark
   areas of night shots on `--night`; never a translucent veil or blur. Verify AA
   contrast at 360 and 1280.
-- **Two presentations.** A *stage* (bench) is a full-width black band; the photo
-  is feathered in with Tailwind edge masks, and `scheme-night` points the ordinary
-  tokens at the night palette. Workshop, storefront and shelf figures use `rounded-xl` frames. Use stages sparingly.
+- **Two presentations.** The workshop and bench photos meet the black background
+  with feathered edges. Storefront and shelf figures use `rounded-xl` frames.
 
 ## 7. Copy rules
 
@@ -454,7 +452,7 @@ needs verified rights for every use and crop; a credit alone is not enough.
 ## 8. Accessibility baseline
 
 WCAG 2.2 AA. Landmarks (`header`, `nav`, `main`, `footer`), one `h1`, headings in
-order, skip link, visible focus, 4.5:1 text contrast in both schemes, state never by
+order, skip link, visible focus, 4.5:1 text contrast under both device preferences, state never by
 colour alone and never by opacity, meaningful `alt` or `alt=""` on every image,
 visible form labels, correct `<html lang>` (`nb` / `en`) and `hreflang` alternates.
 Decorative LED digits are `aria-hidden` with the plain value in visually hidden

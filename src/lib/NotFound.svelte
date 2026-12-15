@@ -32,10 +32,7 @@
 {#if showBrand}
 	<div class={pageContainer({ class: "pt-4" })}>
 		<Button variant="ghost" class="min-h-11 p-0" href={homeHref} aria-label={header.home}>
-			<picture>
-				<source media="(prefers-color-scheme: light)" srcset="/brand/wordmark-light.svg" />
-				<img class="h-8 w-auto" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
-			</picture>
+			<img class="h-8 w-auto" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
 		</Button>
 	</div>
 {/if}

@@ -232,15 +232,16 @@
 {/snippet}
 
 <header class={['site-header sticky top-0 z-40 bg-card', home && 'scheme-night @container no-js:contents']} bind:this={headerEl}>
-	<div class={pageContainer({ width: home ? "home" : "wide", class: [home ? "no-js:contents" : "max-w-none px-5", "flex min-h-[var(--header-h)] items-center gap-6 py-2 phone:gap-3 phone:py-1 no-js:flex-wrap"] })}>
+	<div class={pageContainer({ width: home ? "home" : "wide", class: [home ? "max-w-none px-[max(var(--gutter),3.2%)] no-js:contents" : "max-w-none px-5", "flex min-h-[var(--header-h)] items-center gap-6 py-2 phone:gap-3 phone:py-1 no-js:flex-wrap"] })}>
 		<!-- Without JS the menu is always expanded. Keep only the top row sticky
 		     so a short screen can scroll past the rest of the links. -->
 		<div class={['contents', home && 'no-js:sticky no-js:top-0 no-js:z-40 no-js:flex no-js:min-h-[var(--header-h)] no-js:items-center no-js:gap-3 no-js:border-b no-js:bg-card no-js:px-[var(--gutter)] no-js:@container']}>
 			<a class="mr-auto inline-flex min-h-11 min-w-0 items-center rounded-md font-extrabold text-foreground no-underline" href={i18n.href('/')} aria-label={m.header.home}>
-				<picture>
-					{#if !home}<source media="(prefers-color-scheme: light)" srcset="/brand/wordmark-light.svg" />{/if}
+				{#if home}
+					<img class="h-8 w-11" src="/brand/sign.svg" alt="Ampoteket" width="44" height="32" />
+				{:else}
 					<img class="h-auto w-44 phone:w-36" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
-				</picture>
+				{/if}
 			</a>
 			{#if home}
 				<nav aria-label={m.home.nav.label} class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-base font-medium @min-[64rem]:flex">
@@ -252,7 +253,7 @@
 			{/if}
 			<!-- Admin, then catalog and cart with no gap between them. Admin enters on the left once
 			     confirmed, so nothing else moves. On phones only the cart stays; the rest are menu rows.
-			     Discord and Instagram live in the homepage's link strip and the footer. -->
+			     Discord and Instagram live in the workshop section and the footer. -->
 			{#if !adminPage}
 			<Tooltip.Provider>
 				{#if showAdmin}{@render iconLink(links.admin, 'phone:hidden')}{/if}

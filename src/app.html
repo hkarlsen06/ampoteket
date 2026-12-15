@@ -3,14 +3,9 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<!-- Dark first, light when the operating system asks for it. No in-page toggle. -->
-		<meta name="color-scheme" content="dark light" />
-		<!-- Browser chrome on phones, matching --card (the header) in each
-		     scheme. app.html cannot read CSS custom properties, so these two are
-		     the one place outside app.css that repeats a token value; change them
-		     together with --card. -->
-		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0e" />
-		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+		<meta name="color-scheme" content="dark" />
+		<!-- Match --card in app.css. -->
+		<meta name="theme-color" content="#0d0d0e" />
 		<!-- Scripting is a given for almost everyone, so the phone header collapses
 		     into a menu button. This runs before the first paint, so the header is
 		     never drawn in the wrong state; without it the menu stays open and the

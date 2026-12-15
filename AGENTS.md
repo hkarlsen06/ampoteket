@@ -58,7 +58,7 @@ instructions take precedence over project defaults.
 | SvelteKit pages and Worker endpoints | `docs/website-guide.md`, then the relevant `docs/page-*.md` |
 | Exact API transport, checkout retries, scanner | `docs/api-contract.md`, `docs/checkout-recovery.md`, `docs/scanner.md`, as applicable |
 | Routes, roles, scope, what is out of v1 | `docs/prosjektoversikt.md` |
-| Palette, light/dark tokens, typography, logo roles, component motifs | `docs/design-system.md`, `assets/brand/README.md` |
+| Palette, theme tokens, typography, logo roles, component motifs | `docs/design-system.md`, `assets/brand/README.md` |
 | UI copy, languages, locale routing, links between pages | `docs/i18n.md` |
 | Two-connection cases, real-API checks, acceptance matrix | `docs/concurrency-tests.md`, `VALIDATION.md` |
 | Schema or function changes, seeds, disposable validation | `README.md`, `scripts/test-convex.sh` |
@@ -142,7 +142,7 @@ The UI is bilingual: Norwegian at `/`, English at `/en`, all copy in
 `docs/prosjektoversikt.md` §5 links each route to its document.
 Never put user-visible text in a component and never write a bare internal
 `href`; use `i18n.href(path)`. Read `docs/i18n.md` before touching routes,
-links or copy. The colour scheme follows the OS; there is no theme toggle.
+links or copy. The website is dark regardless of OS preference. Keep print output on white.
 
 ## Git history
 

@@ -38,7 +38,7 @@ they know when to reorder. No accounts for buyers, no app to install.
 
 Points to make while clicking:
 
-- No account and no app. Norwegian at `/`, English at `/en`, follows the phone's dark/light mode.
+- No account and no app. Norwegian at `/`, English at `/en`.
 - The QR on a drawer only contains `ampoteket.no/p/CODE`, so labels never go stale when prices change.
 - The checkout freezes the price. If the network drops after paying, the buyer
   continues the same purchase and is never asked to pay twice.

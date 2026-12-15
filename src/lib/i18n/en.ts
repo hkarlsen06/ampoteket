@@ -700,9 +700,8 @@ export const en: Messages = {
 			'Ampoteket is the electronics workshop at Pilestredet 35, run by students. Soldering stations, oscilloscopes, two 3D printers and a parts shelf you buy from yourself.',
 		nav: { label: 'On this page', workshop: 'Workshop', equipment: 'Equipment', shelf: 'Parts shelf', join: 'Get involved' },
 		hero: {
-			title: 'From idea',
-			accent: 'to circuit.',
-			lede: "Ampoteket is OsloMet's student-run electronics workshop. Solder, 3D print and pick up parts right off the shelf.",
+			title: 'Ampoteket',
+			lede: 'The student electronics workshop at OsloMet.',
 			parts: 'Parts catalog',
 			explore: 'See the workshop',
 			maintenance: 'The shop is closed for maintenance',
@@ -716,7 +715,7 @@ export const en: Messages = {
 			hours: 'OsloMet opening hours',
 			hoursSource: 'https://student.oslomet.no/en/opening-hours',
 		},
-		/** The links beneath the circuit board; brand names stay as written. */
+		/** The links below the workshop; brand names stay as written. */
 		links: { label: 'Find us', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:
