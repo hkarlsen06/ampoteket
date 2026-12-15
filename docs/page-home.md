@@ -25,8 +25,9 @@ Hard constraints:
 - **Readable and navigable without JavaScript**, including the language picker.
 - **First paint on bad wifi.** Keep the target below 30 KB for HTML and CSS,
   with one small webfont. Only the workshop photo has high fetch priority.
-  Other photos load lazily in reserved space. Defer the viewer and gzipped models
-  until the equipment approaches the viewport. Data Saver keeps the posters.
+  Other photos load lazily in reserved space. Even on tall tablets, opening the
+  page at the top must not start WebGL or fetch the viewer or GLBs. Upgrade each
+  poster independently when scrolling or an anchor brings the model into view.
 - Guests never start a staff session. The layout creates the Convex client for
   every page, but public pages start Auth and the `members.me`
   subscription only when a staff session is stored (`mayHaveSession`).
@@ -70,7 +71,8 @@ JSON-LD (name, logo, address, Instagram, LinkedIn) for search results.
 The workshop at night spans the opening view. Keep both benches in frame
 on phones and keep the Ampoteket masthead behind the chair. Both copies of the photo
 must use the same crop and resource. The chair outline in `app.css` depends on
-the original frame. The lettering moves behind it on document scroll where
+the framing of the [supplied hero edit](../assets/photos/README.md).
+The lettering moves behind it on document scroll where
 supported and stays still with reduced motion.
 
 Keep the catalog and Scan on the first screen down to 320 × 568.

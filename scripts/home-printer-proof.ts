@@ -15,6 +15,18 @@ const clamp = (value: number, a: number, b: number) => Math.max(Math.min(a, b), 
 const rest = at(0.5);
 
 try {
+	// On a tall tablet the equipment can already touch the viewport at scrollY=0.
+	// A parts buyer must still be able to leave without booting the viewer.
+	const tablet = await browser.newPage({ viewport: { width: 768, height: 1366 }, colorScheme: 'light' });
+	const models: string[] = [];
+	tablet.on('request', request => { if (request.url().endsWith('.glb.gz')) models.push(request.url()); });
+	await tablet.goto(origin, { waitUntil: 'networkidle' });
+	await tablet.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+	assert.equal(await tablet.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+	assert.equal(await tablet.evaluate(() => !!customElements.get('model-viewer')), false);
+	assert.deepEqual(models, []);
+	await tablet.close();
+
 	for (const width of [360, 1280]) for (const colorScheme of ['light', 'dark'] as const) {
 		const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
 		const errors: string[] = [];
@@ -146,7 +158,7 @@ try {
 		await fallback.screenshot({ path: `${artifacts}/${options.javaScriptEnabled === false ? 'no-js' : 'initial-reduced-motion'}.png` });
 		await context.close();
 	}
-	console.log(`PASS: desktop/mobile GLB rendering, bounded counterclockwise turn with downward tilt and reversal, 30°/15° mouse-follow direction/clamping/reset with touch ignored, both colour schemes/locales, stable stage, live reduced-motion and no-JS fallbacks. Screenshots: ${artifacts}`);
+	console.log(`PASS: no 3D on tablet entry, desktop/mobile GLB rendering, bounded counterclockwise turn with downward tilt and reversal, 30°/15° mouse-follow direction/clamping/reset with touch ignored, dark under both OS preferences, both locales, stable stage, live reduced-motion and no-JS fallbacks. Screenshots: ${artifacts}`);
 } finally {
 	await browser.close();
 }

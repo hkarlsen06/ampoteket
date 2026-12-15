@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getContext, onMount } from 'svelte';
-	import type { createSolderingPointer } from '#lib/soldering-pointer.js';
+	import { photoWidths } from '#lib/photo-widths.js';
+	import HomeModel from '#lib/HomeModel.svelte';
 	import Icon from '#lib/Icon.svelte';
 	import XIcon from 'phosphor-svelte/lib/XIcon';
 	import MapTrifoldIcon from 'phosphor-svelte/lib/MapTrifoldIcon';
@@ -34,14 +35,6 @@
 	let { data }: { data: PageData } = $props();
 	const i18n = getI18n();
 	const m = $derived(i18n.m.home);
-
-	// Scroll carries the printer camera (degrees) from a raised front-right view down
-	// to an eye-level front-left view; the mouse offsets it within that envelope.
-	const PRINTER_START = { azimuth: 30, polar: 62 };
-	const PRINTER_END = { azimuth: -25, polar: 90 };
-	const POINTER_TURN = 30, POINTER_TILT = 15;
-	// The soldering clip plays as its stage centre crosses these viewport-height fractions.
-	const SOLDERING_START = 1.1, SOLDERING_END = 0.35;
 
 	const ARTICLE =
 		'https://www.oslomet.no/studier/studenthistorier/ampoteket-skrur-opp-spenningen';
@@ -109,16 +102,11 @@
 		{ href: LINKEDIN, label: m.links.linkedin, icon: LinkedinLogoIcon }
 	]);
 	// Photograph derivatives from scripts/build-photos.ts.
-	const photoSrcset = (name: string) => [960, 1280, 1920, 2560].map((width) => `/photos/${name}-${width}.webp ${width}w`).join(', ');
+	const photoSrcset = (name: string) => photoWidths(name).map((width) => `/photos/${name}-${width}.webp ${width}w`).join(', ');
 
 	let code = $state('');
-	let showModels = $state(false);
-	let solderingFailed = $state(false);
-	let printerSrc = $state<string>(), solderingSrc = $state<string>();
 	let shelfOpen = $state(false), shelfMounted = $state(false);
 	let shelfBody = $state<HTMLDivElement>();
-	let printerStage = $state<HTMLDivElement>();
-	let solderingStage = $state<HTMLDivElement>();
 	// Oslo wall time for the hero's status strip; a placeholder of the same width until mounted.
 	let clock = $state('--:--:--');
 	// OsloMet's Pilestredet building hours (student.oslomet.no/apningstider): Mon–Fri
@@ -136,147 +124,6 @@
 		tick();
 		const timer = setInterval(tick, 1000);
 		return () => clearInterval(timer);
-	});
-
-	onMount(() => {
-		let mounted = true;
-		let frame = 0;
-		let pointerX = 0, pointerY = 0;
-		let solderingX = 0, solderingY = 0;
-		let solderingPointer: ReturnType<typeof createSolderingPointer> = null;
-		let unpacking = false;
-		const stage = printerStage;
-		const soldering = solderingStage;
-		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		// Give the viewer a short head start without fetching both models for catalog visitors.
-		let near = false;
-		const nearby = new IntersectionObserver((entries) => {
-			if (!entries.some((entry) => entry.isIntersecting)) return;
-			near = true;
-			nearby.disconnect();
-			updateModels();
-		}, { rootMargin: '160px 0px' });
-		const rotatePrinter = () => {
-			const viewer = printerStage?.querySelector('model-viewer');
-			if (!viewer || !printerStage) return;
-			const box = printerStage.getBoundingClientRect();
-			const progress = Math.max(0, Math.min(1, (window.innerHeight - box.top) / (window.innerHeight + box.height)));
-			const pose = (key: 'azimuth' | 'polar', offset: number) => {
-				const [start, end] = [PRINTER_START[key], PRINTER_END[key]];
-				return Math.max(Math.min(start, end), Math.min(Math.max(start, end), start + (end - start) * progress + offset));
-			};
-			// Decreasing camera azimuth makes the printer turn counterclockwise from above.
-			viewer.setAttribute('camera-orbit', `${pose('azimuth', -pointerX * POINTER_TURN)}deg ${pose('polar', -pointerY * POINTER_TILT)}deg 1.4m`);
-		};
-		const updatePoses = () => {
-			frame = 0;
-			rotatePrinter();
-			const viewer = soldering?.querySelector('model-viewer');
-			if (!soldering || !viewer?.loaded) return;
-			const box = soldering.getBoundingClientRect();
-			const progress = Math.max(0, Math.min(1, (innerHeight * SOLDERING_START - box.top - box.height / 2) / (innerHeight * (SOLDERING_START - SOLDERING_END))));
-			// A paused looping clip wraps at its exact duration; retain the contact pose.
-			const time = progress * Math.max(0, viewer.duration - .000001);
-			// Seeking also queues a render of the local iron/cable changes below.
-			viewer.currentTime = time;
-			solderingPointer?.update(solderingX, solderingY, progress);
-		};
-		const queueRotation = () => { if (showModels && !frame) frame = requestAnimationFrame(updatePoses); };
-		const followPointer = (event: PointerEvent) => {
-			if (!stage || event.pointerType !== 'mouse' || reducedMotion.matches) return;
-			const box = stage.getBoundingClientRect();
-			pointerX = Math.max(-1, Math.min(1, 2 * (event.clientX - box.left) / box.width - 1));
-			pointerY = Math.max(-1, Math.min(1, 2 * (event.clientY - box.top) / box.height - 1));
-			queueRotation();
-		};
-		const resetPointer = () => { pointerX = pointerY = 0; queueRotation(); };
-		const followSoldering = (event: PointerEvent) => {
-			if (!soldering || event.pointerType !== 'mouse' || reducedMotion.matches) return;
-			const box = soldering.getBoundingClientRect();
-			solderingX = Math.max(-1, Math.min(1, 2 * (event.clientX - box.left) / box.width - 1));
-			solderingY = Math.max(-1, Math.min(1, 2 * (event.clientY - box.top) / box.height - 1));
-			queueRotation();
-		};
-		const resetSoldering = () => { solderingX = solderingY = 0; queueRotation(); };
-		const loadSoldering = async () => {
-			const viewer = soldering?.querySelector('model-viewer');
-			if (!viewer?.loaded) return;
-			const { createSolderingPointer } = await import('#lib/soldering-pointer.js');
-			if (!mounted || !viewer.isConnected) return;
-			solderingPointer?.dispose();
-			solderingPointer = createSolderingPointer(viewer);
-			queueRotation();
-		};
-		const webgl = () => {
-			try { const canvas = document.createElement('canvas'); return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl')); }
-			catch { return false; }
-		};
-		// Cloudflare serves model/gltf-binary uncompressed, so the models ship gzipped
-		// (scripts/compress-model.sh) and are unpacked here into object URLs. A server
-		// that labels .gz as Content-Encoding (Vite's) has the browser unpack it first.
-		const unpack = async (name: string) => {
-			const response = await fetch(`/models/${name}.glb.gz`);
-			if (!response.ok) throw new Error(`Model ${name}: HTTP ${response.status}`);
-			let blob = await response.blob();
-			const [a, b] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-			if (a === 0x1f && b === 0x8b) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-			if (!mounted) throw new Error('Unmounted');
-			return URL.createObjectURL(blob);
-		};
-		const updateModels = () => {
-			if (reducedMotion.matches) {
-				pointerX = pointerY = 0;
-				solderingX = solderingY = 0;
-				solderingPointer?.dispose();
-				solderingPointer = null;
-				showModels = false;
-				return;
-			}
-			if (!near) return;
-			// Without WebGL model-viewer cannot render (and throws while syncing its
-			// camera); the still renders are the complete fallback.
-			if (!webgl()) { showModels = false; return; }
-			// Data Saver keeps the posters: the viewer and models are about 1.5 MB.
-			if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-			if (!unpacking) {
-				unpacking = true;
-				// A printer that fails keeps its poster; the soldering stage swaps to its still.
-				unpack('bambu-p2s').then((url) => { printerSrc = url; }, () => {});
-				unpack('soldering-station').then((url) => { solderingSrc = url; }, () => { if (mounted) solderingFailed = true; });
-			}
-			void import('@google/model-viewer')
-				.then(({ ModelViewerElement }) => {
-					// model-viewer uses three's bundled meshopt decoder once a script at this
-					// location loads; an empty inline script enables it without a network request.
-					ModelViewerElement.meshoptDecoderLocation = 'data:text/javascript,';
-					if (mounted && !reducedMotion.matches) { showModels = true; queueRotation(); }
-				})
-				.catch(() => { if (mounted) showModels = false; });
-		};
-		for (const target of [stage, soldering]) if (target) nearby.observe(target);
-		reducedMotion.addEventListener('change', updateModels);
-		window.addEventListener('scroll', queueRotation, { passive: true });
-		window.addEventListener('resize', queueRotation);
-		stage?.addEventListener('pointermove', followPointer);
-		stage?.addEventListener('pointerleave', resetPointer);
-		soldering?.addEventListener('load', loadSoldering, true);
-		soldering?.addEventListener('pointermove', followSoldering);
-		soldering?.addEventListener('pointerleave', resetSoldering);
-		return () => {
-			mounted = false;
-			for (const url of [printerSrc, solderingSrc]) if (url) URL.revokeObjectURL(url);
-			nearby.disconnect();
-			cancelAnimationFrame(frame);
-			solderingPointer?.dispose();
-			reducedMotion.removeEventListener('change', updateModels);
-			window.removeEventListener('scroll', queueRotation);
-			window.removeEventListener('resize', queueRotation);
-			stage?.removeEventListener('pointermove', followPointer);
-			stage?.removeEventListener('pointerleave', resetPointer);
-			soldering?.removeEventListener('load', loadSoldering, true);
-			soldering?.removeEventListener('pointermove', followSoldering);
-			soldering?.removeEventListener('pointerleave', resetSoldering);
-		};
 	});
 
 	function revealShelfSection(section: HTMLElement) {
@@ -304,7 +151,6 @@
 	const timelineStep = 'relative before:absolute before:top-[calc(0.5lh-5px)] before:-left-[calc(1.5rem+6px)] before:size-2.5 before:rounded-full before:bg-primary';
 	const leadText = 'text-[clamp(1.125rem,1rem+0.4vw,1.3125rem)] text-muted-foreground';
 	const stepTitle = 'text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] font-light tracking-tight';
-	const modelStage = 'row-start-1 aspect-square w-full max-w-[24rem] justify-self-center';
 
 	// Search engines read the site name, logo, address and Instagram profile from this.
 	// `<` is escaped so copy can never close the script element. The tag is built here
@@ -343,7 +189,7 @@
 	     of the lettering, even as the letters recede with the page. -->
 	<div class="absolute inset-x-0 top-[var(--room-top)] bottom-0 -z-10 mx-auto max-w-[120rem] overflow-clip mask-b-from-75%">
 		<img class="h-auto w-full mask-t-from-75% mask-b-from-65%"
-			srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
+			srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="2000" height="1428"
 			alt={m.photos.workshop} fetchpriority="high" />
 	</div>
 	<div class="@container mx-auto flex min-h-[min(100svh-var(--header-h),180vw)] max-w-[120rem] flex-col justify-between gap-4 px-[max(var(--gutter),3.2%)] pt-[calc(var(--room-top)+min(1vw,1.2rem))] pb-3 wrap-anywhere md:min-h-[min(100svh-var(--header-h),85vw)] md:gap-6 md:pb-[min(3.2vw,3.84rem)]">
@@ -352,7 +198,7 @@
 				<img class="h-auto w-full" src="/brand/masthead.svg" alt={m.hero.title} width="796" height="129" />
 			</h1>
 			<img class="chair absolute inset-x-0 top-[var(--room-top)] mx-auto h-auto w-full max-w-[120rem]"
-				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876" alt="" />
+				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="2000" height="1428" alt="" />
 		</div>
 		<div class="grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4 @min-[56rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
 			<div class="grid min-w-0 grid-cols-1 justify-items-start gap-5 md:gap-7">
@@ -432,13 +278,7 @@
 						{/each}
 					</ul>
 				</div>
-				<div bind:this={printerStage} class={modelStage}>
-					{#if showModels}
-						<model-viewer id="home-printer" class="block size-full [&::part(default-progress-bar)]:hidden" src={printerSrc} poster="/models/bambu-p2s.webp" alt={m.facilities.printerAlt} loading="lazy" camera-orbit="{PRINTER_START.azimuth}deg {PRINTER_START.polar}deg 1.4m" exposure="1" shadow-intensity="0.6" shadow-softness="1"></model-viewer>
-					{:else}
-						<img class="size-full object-contain" src="/models/bambu-p2s.webp" alt={m.facilities.printerAlt} width="1100" height="1100" loading="lazy" decoding="async" />
-					{/if}
-				</div>
+				<HomeModel name="bambu-p2s" alt={m.facilities.printerAlt} />
 			</div>
 			<div class="grid min-w-0 content-start gap-6">
 				<div class="grid content-start gap-5">
@@ -449,13 +289,7 @@
 						{/each}
 					</ul>
 				</div>
-				<div bind:this={solderingStage} class={modelStage}>
-					{#if showModels && !solderingFailed}
-						<model-viewer id="home-soldering" class="block size-full [&::part(default-progress-bar)]:hidden" src={solderingSrc} poster="/models/soldering-station.webp" alt={m.facilities.solderingAlt} loading="lazy" animation-name="Soldering" camera-orbit="20deg 62deg 1.0m" camera-target="0.03m 0.115m 0m" exposure="1" shadow-intensity="0.6" shadow-softness="1" onerror={() => solderingFailed = true}></model-viewer>
-					{:else}
-						<img class="size-full object-contain" src="/models/soldering-station.webp" alt={m.facilities.solderingAlt} width="1100" height="1100" loading="lazy" decoding="async" />
-					{/if}
-				</div>
+				<HomeModel name="soldering-station" alt={m.facilities.solderingAlt} />
 			</div>
 		</div>
 	</div>
