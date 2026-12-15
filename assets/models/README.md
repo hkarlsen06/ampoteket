@@ -18,26 +18,27 @@ downloaded assets or external Python packages are needed; compression needs
 `bun install`. Sources use metres, Z up, negative Y forward; glTF export converts
 to Y up.
 
-The homepage renders the GLB in `model-viewer`. The WebP is a still render used only
-for loading, reduced motion, no JavaScript and load errors. Scroll and pointer
-behaviour belongs to [page-home.md](../../docs/page-home.md).
+The homepage renders the GLB in `model-viewer`. Poster fallbacks, scroll and
+pointer behaviour are defined in [page-home.md](../../docs/page-home.md).
 
 ## Compression
 
-Blender writes its raw export to the ignored `assets/models/build/`; each generator
-then runs `scripts/compress-model.sh <name>`, which writes the served GLB with
-Meshopt geometry, quantized attributes and WebP textures of at most 1024 px, gzipped
-(Cloudflare does not compress `model/gltf-binary`; the homepage unpacks it with
-`DecompressionStream` into an object URL for `model-viewer`). Run the script alone after
-changing its options. It keeps the scene graph intact (no flattening, joining,
-instancing or empty-node pruning) because the homepage and proofs look up named
-nodes. The homepage gives `model-viewer` an empty inline decoder script so 4.3.1
-uses the Meshopt decoder bundled with three.js instead of fetching one from a CDN.
+Blender writes the raw export to the ignored `assets/models/build/` and runs
+`scripts/compress-model.sh <name>`. Use that export for future rebuilds. The
+first simplified models were built from the decompressed GLBs at `833d44c`.
+Repeating lossy compression on the served files will discard more detail.
+
+Keep named nodes and empty markers for the animation and its browser proofs.
+The cable's morph targets depend on vertex order. Keep the working tip, solder
+joint and small display details intact when simplifying dense geometry.
+Cloudflare does not compress `model/gltf-binary`, so the files ship gzipped.
 
 ## Bambu Lab P2S
 
 The GLB batches evaluated copies by material (the parts stay separate in Blender)
-and carries PBR materials, transmission glass and a baked occlusion atlas for
+and carries PBR materials, smoked glass (converted during compression from
+`KHR_materials_transmission` to single-pass alpha-blended glass so WebGL skips the
+extra full-scene transmission pass) and a baked occlusion atlas for
 enclosure shadows. The lead screws use their own material without the atlas, because
 tiny thread UV islands otherwise show dark gaps. The screen artwork uses an
 800 × 424 grid and unlit materials so lighting does not tint it; its markings are
