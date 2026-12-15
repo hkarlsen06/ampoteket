@@ -156,7 +156,61 @@
   --muted: var(--border);
 }
 
-/* Landing-page photo motion (docs/page-home.md §2.2 and §2.4). Everything below applies
+/* A single spring lets the dash, the A and the letters reverse together. */
+@property --sign-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@utility home-sign {
+  --sign-open: 0;
+  --name-width: 176px;
+  --reveal: clamp(0, var(--sign-open), 1);
+  position: relative;
+  width: calc(44px + (var(--name-width) - 44px) * max(0, var(--sign-open)));
+
+  @media (max-width: 40rem) {
+    --name-width: clamp(44px, 100cqw - 4rem - 104px, 144px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: --sign-open 560ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { --sign-open: 1; }
+  }
+  &:focus-visible { --sign-open: 1; }
+
+  /* Keep the A at the left edge. Move its dash ahead of the revealed letters. */
+  & > img:first-child {
+    clip-path: inset(0 50% 0 0);
+    transform-origin: bottom left;
+    transform: scale(calc(1 - 0.34 * var(--reveal)), calc(1 - 0.16 * var(--reveal)));
+    opacity: clamp(0, 1 - 2 * var(--reveal), 1);
+  }
+  & > img:last-child {
+    width: var(--name-width);
+    max-width: none;
+    flex: none;
+    clip-path: inset(11% calc(100% * (1 - var(--reveal))) 0 0);
+    opacity: clamp(0, 2 * var(--reveal), 1);
+    transform-origin: left;
+    transform: scaleX(calc(0.8 + 0.2 * var(--sign-open)));
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 16px);
+    right: calc(4px * (1 - var(--reveal)));
+    width: 16px;
+    height: 4px;
+    background: url('/brand/sign.svg') -24px 0 / 44px 32px;
+    transform-origin: top right;
+    transform: scale(calc(1 - 0.33 * var(--reveal)));
+  }
+}
+
+/* Landing-page photo motion (docs/page-home.md §2.2 and §2.3). Everything below applies
    only through `scroll-motion:`, so browsers without scroll-driven animations and
    reduced-motion visitors get the still layout. */
 @custom-variant scroll-motion {

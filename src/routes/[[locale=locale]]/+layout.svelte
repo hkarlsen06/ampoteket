@@ -236,24 +236,23 @@
 		<!-- Without JS the menu is always expanded. Keep only the top row sticky
 		     so a short screen can scroll past the rest of the links. -->
 		<div class={['contents', home && 'no-js:sticky no-js:top-0 no-js:z-40 no-js:flex no-js:min-h-[var(--header-h)] no-js:items-center no-js:gap-3 no-js:border-b no-js:bg-card no-js:px-[var(--gutter)] no-js:@container']}>
-			<a class="mr-auto inline-flex min-h-11 min-w-0 items-center rounded-md font-extrabold text-foreground no-underline" href={i18n.href('/')} aria-label={m.header.home}>
+			<a class={['mr-auto inline-flex min-h-11 min-w-0 items-center rounded-md font-extrabold text-foreground no-underline', home && 'home-sign']} href={i18n.href('/')} aria-label={m.header.home}>
 				{#if home}
-					<img class="h-8 w-11" src="/brand/sign.svg" alt="Ampoteket" width="44" height="32" />
-				{:else}
-					<img class="h-auto w-44 phone:w-36" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
+					<img class="absolute h-[32px] w-[44px]" src="/brand/sign.svg" alt="" width="44" height="32" />
 				{/if}
+				<img class="h-auto w-44 phone:w-36" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
 			</a>
 			{#if home}
-				<nav aria-label={m.home.nav.label} class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-base font-medium @min-[64rem]:flex">
+				<nav aria-label={m.home.nav.label} class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-sm @min-[64rem]:flex">
 					{#each homeSections as section (section)}
-						<a class="inline-flex min-h-11 items-center text-night-foreground no-underline hover:underline hover:decoration-night-accent hover:underline-offset-8"
+						<a class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:text-foreground"
 							href={i18n.href('/') + '#' + section} onclick={() => menuOpen = false}>{m.home.nav[section]}</a>
 					{/each}
 				</nav>
 			{/if}
 			<!-- Admin, then catalog and cart with no gap between them. Admin enters on the left once
 			     confirmed, so nothing else moves. On phones only the cart stays; the rest are menu rows.
-			     Discord and Instagram live in the workshop section and the footer. -->
+			     Discord and Instagram appear below the hero and in the footer. -->
 			{#if !adminPage}
 			<Tooltip.Provider>
 				{#if showAdmin}{@render iconLink(links.admin, 'phone:hidden')}{/if}
@@ -324,24 +323,28 @@
 </main>
 
 {#if !adminPage}
-<footer class="site-footer bg-card text-sm text-muted-foreground">
-	<Separator />
-	<div class={pageContainer({ class: "max-w-none px-5 flex flex-wrap items-center gap-x-8 gap-y-1 py-3" })}>
-		<div class="inline-flex items-center gap-2.5 font-extrabold text-foreground">
-			<img class="rounded-sm" src="/brand/mark-square-64.png" alt="" width="28" height="28" />
-			<span>Ampoteket</span>
+<footer class="site-footer @container bg-card text-sm text-muted-foreground">
+	<div class={pageContainer({ width: home ? 'home' : 'wide', class: 'grid items-start gap-8 py-10 @min-[64rem]:grid-cols-[1fr_auto] @min-[64rem]:py-14' })}>
+		<div>
+			<div class="mb-4 flex items-center gap-3 text-lg font-bold text-foreground">
+				<img class="rounded-sm" src="/brand/mark-square-64.png" alt="" width="32" height="32" />
+				<span>Ampoteket</span>
+			</div>
+			<p class="leading-relaxed">{m.footer.about}<br />{m.footer.credit}</p>
 		</div>
-		<p class="m-0 min-w-0">{m.footer.about}</p>
-		<nav class="md:ml-auto" aria-label={m.footer.links}>
-			<ul class="m-0 flex list-none flex-wrap gap-x-5 p-0 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:text-foreground">
-				{#each data.salesOpen ? [links.catalog, links.cart] : [] as item (item.href)}
-					<li><a href={i18n.href(item.href)}>{item.label}</a></li>
-				{/each}
+		<nav aria-label={m.footer.links}>
+			<ul class={['m-0 grid list-none auto-cols-fr grid-flow-col gap-x-6 p-0 @min-[48rem]:auto-cols-auto @min-[48rem]:grid-rows-2 @min-[48rem]:justify-between @min-[64rem]:gap-x-[clamp(3rem,5vw,5rem)]',
+				'[&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:text-foreground [&_a]:no-underline [&_a:hover]:underline [&_a:hover]:underline-offset-4',
+				data.salesOpen ? 'grid-rows-4' : 'grid-rows-3']}>
+				{#if data.salesOpen}
+					<li><a href={i18n.href(links.catalog.href)}>{links.catalog.label}</a></li>
+					<li><a href={i18n.href(links.cart.href)}>{links.cart.label}</a></li>
+				{/if}
 				<li><a href={i18n.href('/news')}>{m.footer.news}</a></li>
 				<li><a href={i18n.href('/contact')}>{m.footer.help}</a></li>
-				<li><a href={i18n.href('/privacy')}>{m.footer.privacy}</a></li>
 				<li><a href={DISCORD_INVITE} target="_blank" rel="external noopener">{m.footer.discord}<span class="sr-only"> {m.newTab}</span></a></li>
 				<li><a href={INSTAGRAM} target="_blank" rel="external noopener">{m.footer.instagram}<span class="sr-only"> {m.newTab}</span></a></li>
+				<li><a href={i18n.href('/privacy')}>{m.footer.privacy}</a></li>
 				<li><a href={i18n.href('/admin')}>{m.header.admin}</a></li>
 			</ul>
 		</nav>

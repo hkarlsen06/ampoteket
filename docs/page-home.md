@@ -48,8 +48,9 @@ With 64rem of space, links jump to the
 workshop, equipment, shelf lookup and membership sections.
 
 The header holds the compact A sign, the cart icon (badge from `localStorage["ampoteket:cart"]`)
-and a menu button; it carries no Discord or Instagram links (those are in the workshop section, §2.3,
-and the footer). Above 40rem, Admin, catalog (storefront) and cart are icon-only header links with
+and a menu button. The sign reveals the full wordmark on mouse hover and keyboard
+focus without moving the navigation. Touch keeps the ordinary home link. Above
+40rem, Admin, catalog (storefront) and cart are icon-only header links with
 tooltips; catalog and cart sit in a gapless pair. The menu holds News, Calendar, Contact, scanning and the language picker. At phone
 widths, catalog and Admin move into the menu and scanning follows the placement below.
 The same DOM adapts through CSS, and opening the menu does not move the header.
@@ -57,8 +58,8 @@ Without JavaScript the button is hidden and the panel is the
 header's second row (`html.no-js`, set in `src/app.html`). On the homepage the
 first row stays sticky and the expanded links scroll with the document. The Admin link appears only
 after active staff membership is confirmed; the footer login link is always there. The
-footer also names the operators and photographer (`footer.about`) and links news, help, `/privacy`,
-Discord and Instagram. On
+footer separates the operator and photo credits from the navigation. It links news,
+help, `/privacy`, Discord and Instagram, plus catalog and cart while sales are open. On
 phones (≤ 40rem) the scanner is a Scan button in the hero, then a floating button once
 that scrolls under the header. The layout emits site-wide link-preview metadata; this
 page adds `og:title`, `og:description` and schema.org `WebSite` and `Organization`
@@ -93,9 +94,13 @@ Green and red follow [OsloMet's building hours](https://student.oslomet.no/apnin
 
 ### 2.3 «Verkstedet»
 
-Introduce the room. Name The Resistance and RoboMEK as the student operators
-and MEK at OsloMet as the department. Link Discord, Instagram, Google Maps
-and LinkedIn. Below 64rem keep their names available to screen readers.
+Group Discord, Instagram, Google Maps and LinkedIn in a centered strip just
+below the hero. Phones show icons with screen-reader labels.
+
+Introduce the room with the full bench photograph. Name The Resistance and
+RoboMEK as the student operators and MEK at OsloMet as the department.
+With scroll motion the photograph switches on like a CRT through a clip alone.
+Keep its original grading and the document scroll timeline.
 
 ### 2.4 «Utstyr og aktiviteter»
 
@@ -119,10 +124,7 @@ Sources and limits in [`assets/models/README.md`](../assets/models/README.md).
   the iron follows the mouse (≤ 25° / 12° around its tip), blended in so it never cuts
   through the holder. Rebuild: `blender -b --python assets/models/build-soldering-station.py`.
 
-The full bench photograph sits beside Holm's quote on black. With scroll motion,
-it switches on like a CRT through a clip alone. Never change its grading with a
-filter or overlay. Keep `overflow: hidden` off its ancestors so document scroll
-drives the timeline.
+Holm's quote about finding parts introduces the shelf.
 
 ### 2.5 «Delehylla»
 

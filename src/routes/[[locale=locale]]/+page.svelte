@@ -45,11 +45,6 @@
 
 	const ARTICLE =
 		'https://www.oslomet.no/studier/studenthistorier/ampoteket-skrur-opp-spenningen';
-	// Association tags link to a site when the association has one (RoboMEK has none).
-	// The linked tag looks like the others by design; hover and focus still show it.
-	const ASSOCIATION_SITES: Record<string, string> = {
-		'The Resistance': 'https://foreninger.sio.no/foreninger/the-resistance'
-	};
 
 	// Staff shortcut: holding the catalog button opens the admin pages instead.
 	let holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -107,7 +102,6 @@
 	});
 
 	const statusLink = 'inline-flex min-h-11 items-center gap-2 text-night-foreground no-underline hover:underline @max-[19rem]:gap-1 md:min-h-12';
-	const stripLink = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm phone:gap-1 text-night-foreground/90 no-underline hover:text-night-foreground';
 	const stripLinks = $derived([
 		{ href: DISCORD_INVITE, label: m.links.discord, icon: DiscordLogo },
 		{ href: INSTAGRAM, label: m.links.instagram, icon: InstagramLogoIcon },
@@ -303,7 +297,7 @@
 	const sectionTitle = 'text-[clamp(2.375rem,1.45rem+3.7vw,5.25rem)] font-medium leading-[1.04] tracking-[-0.055em]';
 	const panelTitle = 'text-[clamp(1.5rem,1.25rem+1vw,2rem)] tracking-tight';
 	const panelList = 'm-0 list-none p-0';
-	const panelItem = 'flex items-baseline gap-4 py-3';
+	const panelItem = 'flex items-baseline gap-4 py-2';
 	const panelMarker = 'size-1.5 shrink-0 -translate-y-0.5 bg-primary';
 	// A pad centred on the timeline's trace (the list's 2px left border, 1.5rem away)
 	// and on the step's first line.
@@ -311,7 +305,6 @@
 	const leadText = 'text-[clamp(1.125rem,1rem+0.4vw,1.3125rem)] text-muted-foreground';
 	const stepTitle = 'text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] font-light tracking-tight';
 	const modelStage = 'row-start-1 aspect-square w-full max-w-[24rem] justify-self-center';
-	const headingTrace = 'relative mt-6 mb-8 md:mt-8 md:mb-12 after:absolute after:inset-y-0 after:left-0 after:w-10 after:bg-primary';
 
 	// Search engines read the site name, logo, address and Instagram profile from this.
 	// `<` is escaped so copy can never close the script element. The tag is built here
@@ -338,6 +331,12 @@
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- static, escaped JSON built above -->
 	{@html structuredData}
 </svelte:head>
+
+{#snippet withAssociation(text: string)}
+	{#each text.split('The Resistance') as part, i (i)}
+		{#if i}<a href={THE_RESISTANCE} target="_blank" rel="external noopener">The Resistance<span class="sr-only"> {i18n.m.newTab}</span></a>{/if}{part}
+	{/each}
+{/snippet}
 
 <section class="scheme-night relative isolate bg-background [--room-top:clamp(1rem,30svh-42vw,5rem)] md:[--room-top:min(2vw,2.4rem)]" aria-labelledby="hero-title">
 	<!-- Both layers share the same crop and image request. The chair sits in front
@@ -394,60 +393,42 @@
 	</div>
 </section>
 
-<section id="workshop" class="border-t py-16 md:py-28" aria-labelledby="about-title">
-	<div class={pageContainer({ width: 'home', class: 'grid items-start gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
-		<div>
-			<h2 id="about-title" class={sectionTitle}>{m.about.title}</h2>
-			<nav class="mt-6" aria-label={m.links.label}>
-				<ul class="m-0 flex list-none flex-wrap items-center gap-x-5 p-0">
-					{#each stripLinks as link (link.href)}
-						<li><a href={link.href} target="_blank" rel="external noopener" class={stripLink}><Icon icon={link.icon} class="size-5" /><span class="max-lg:sr-only">{link.label}</span><span class="sr-only"> {i18n.m.newTab}</span></a></li>
-					{/each}
-				</ul>
-			</nav>
+<div id="workshop">
+	<nav class="border-t" aria-label={m.links.label}>
+		<ul class={pageContainer({ class: 'flex list-none flex-wrap items-center justify-center gap-x-10 py-1 text-sm phone:gap-x-6' })}>
+			{#each stripLinks as link (link.href)}
+				<li>
+					<a href={link.href} target="_blank" rel="external noopener" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm text-muted-foreground no-underline hover:text-foreground">
+						<Icon icon={link.icon} class="size-4 phone:size-5" />
+						<span class="phone:sr-only">{link.label}</span><span class="sr-only"> {i18n.m.newTab}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
+
+	<section class={pageContainer({ width: 'home', class: 'grid items-center gap-6 pt-10 pb-16 md:grid-cols-[5fr_7fr] md:gap-x-10 md:gap-y-8 md:pt-12 md:pb-24' })} aria-labelledby="about-title">
+		<h2 id="about-title" class="text-[clamp(3rem,7vw,6.5rem)] leading-none font-medium tracking-[-0.06em] md:self-end">{m.about.title}</h2>
+		<img class="block aspect-[5483/4090] w-full object-contain mask-x-from-85% mask-y-from-85% scroll-motion:power-on md:col-start-2 md:row-span-2 md:row-start-1"
+			srcset={photoSrcset('bench')} sizes="(min-width: 80rem) 43rem, (min-width: 48rem) 56vw, 100vw" src="/photos/bench-1280.webp" width="5483" height="4090"
+			alt={m.photos.bench} loading="lazy" decoding="async" />
+		<div class="grid gap-6 md:self-start">
+			<p class="text-[clamp(1.5rem,2.3vw,2.25rem)] leading-[1.16] tracking-[-0.035em] text-pretty">{m.about.body}</p>
+			<p class="max-w-[var(--measure-lede)] text-pretty text-muted-foreground">{@render withAssociation(m.about.operators)}</p>
 		</div>
-		<div class="grid gap-8">
-			<p class="text-[clamp(1.5rem,2.5vw,2.5rem)] leading-[1.15] tracking-[-0.04em]">{m.about.body2}</p>
-			<dl class="m-0 grid w-full gap-y-4">
-				{#each m.about.facts as fact (fact.term)}
-					<div class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 lg:grid-cols-[7rem_minmax(0,1fr)]">
-						<dt class="text-sm text-muted-foreground">{fact.term}</dt>
-						<dd class="m-0">
-							{#if fact.chips}
-								<!-- Two names read faster as two tags than as a sentence. -->
-								<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
-									{#each fact.chips as chip (chip)}
-										<li>
-											{#if ASSOCIATION_SITES[chip]}
-												<Badge variant="outline" href={ASSOCIATION_SITES[chip]} target="_blank" rel="external noopener" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground no-underline hover:bg-muted">{chip}<span class="sr-only"> {i18n.m.newTab}</span></Badge>
-											{:else}
-												<Badge variant="outline" class="min-h-11 h-auto px-2 py-1 font-normal text-foreground">{chip}</Badge>
-											{/if}
-										</li>
-									{/each}
-								</ul>
-							{:else}
-								{fact.value}
-							{/if}
-						</dd>
-					</div>
-				{/each}
-			</dl>
-		</div>
-	</div>
-</section>
+	</section>
+</div>
 
 <section id="equipment" class="scroll-mt-8 pb-16 md:pb-24" aria-labelledby="gear-title">
 	<div class={homeWidth}>
-		<h2 id="gear-title" class={sectionTitle}>{m.facilities.title}</h2>
-		<Separator class={headingTrace} />
+		<h2 id="gear-title" class="{sectionTitle} mb-8 md:mb-12">{m.facilities.title}</h2>
 		<div class="grid gap-12 md:grid-cols-2 lg:gap-20">
 			<div class="grid min-w-0 content-start gap-6">
 				<div class="grid content-start gap-5">
 					<h3 class={panelTitle}>{m.facilities.gearTitle}</h3>
 					<ul class={panelList}>
-						{#each m.facilities.gear as item, idx (item)}
-							<li>{#if idx > 0}<Separator />{/if}<span class={panelItem}><span class={panelMarker} aria-hidden="true"></span>{item}</span></li>
+						{#each m.facilities.gear as item (item)}
+							<li class={panelItem}><span class={panelMarker} aria-hidden="true"></span>{item}</li>
 						{/each}
 					</ul>
 				</div>
@@ -463,8 +444,8 @@
 				<div class="grid content-start gap-5">
 					<h3 class={panelTitle}>{m.facilities.eventsTitle}</h3>
 					<ul class={panelList}>
-						{#each m.facilities.events as item, idx (item)}
-							<li>{#if idx > 0}<Separator />{/if}<span class={panelItem}><span class={panelMarker} aria-hidden="true"></span>{item}</span></li>
+						{#each m.facilities.events as item (item)}
+							<li class={panelItem}><span class={panelMarker} aria-hidden="true"></span>{item}</li>
 						{/each}
 					</ul>
 				</div>
@@ -480,26 +461,17 @@
 	</div>
 </section>
 
-<div class="scheme-night bg-night">
-	<div class={pageContainer({ width: 'home', class: 'grid items-center gap-6 py-12 md:grid-cols-2 md:gap-12 md:py-8 lg:gap-20' })}>
-		<!-- Rounded WebP dimensions vary slightly. Keep the shelf below fixed as the photo loads. -->
-		<img class="block aspect-[5483/4090] w-full object-contain mask-x-from-85% mask-y-from-85% scroll-motion:power-on"
-			srcset={photoSrcset('bench')} sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 46vw, 100vw" src="/photos/bench-1280.webp" width="5483" height="4090"
-			alt={m.photos.bench} loading="lazy" decoding="async" />
-		<figure class="m-0">
-			<Icon icon={QuotesIcon} weight="fill" class="mb-4 size-10 text-night-accent" />
-			<blockquote class="m-0"><p class="text-[clamp(1.5rem,1rem+1.5vw,2.5rem)] leading-tight tracking-tight">{m.about.quote}</p></blockquote>
-			<figcaption class="mt-5 text-sm text-muted-foreground">{m.about.quoteBy}</figcaption>
-		</figure>
-	</div>
-</div>
+<figure class={pageContainer({ width: 'home', class: 'grid justify-items-center gap-5 text-center' })}>
+	<Icon icon={QuotesIcon} weight="fill" class="size-10 text-primary" />
+	<blockquote class="m-0"><p class="max-w-[var(--measure-lede)] text-[clamp(1.5rem,1rem+1.75vw,2.75rem)] leading-tight tracking-tight text-balance">{m.about.quote}</p></blockquote>
+	<figcaption class="text-sm text-muted-foreground">{m.about.quoteBy}</figcaption>
+</figure>
 
-<section id="shelf" class="border-y py-16 md:py-24" aria-labelledby="shelf-title">
+<section id="shelf" class="pt-16 md:pt-24" aria-labelledby="shelf-title">
 	<div class={homeWidth}>
 		<div class="grid items-center gap-8 md:grid-cols-2 lg:gap-20">
 			<div class="grid justify-items-start">
-				<h2 id="shelf-title" class={sectionTitle}>{m.shelf.title}</h2>
-				<Separator class={headingTrace} />
+				<h2 id="shelf-title" class="{sectionTitle} mb-5">{m.shelf.title}</h2>
 				<p class="{leadText} mb-6">{m.shelf.body1}</p>
 				{#if data.salesOpen}
 				<Card.Root class="grid w-full max-w-sm min-w-0 gap-4 p-5 md:p-6">
@@ -585,8 +557,7 @@
 <section class="py-16 md:py-24" aria-labelledby="story-title">
 	<div class={pageContainer({ width: 'home', class: 'grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
 		<div>
-			<h2 id="story-title" class={sectionTitle}>{m.about.storyTitle}</h2>
-			<Separator class={headingTrace} />
+			<h2 id="story-title" class="{sectionTitle} mb-8">{m.about.storyTitle}</h2>
 			<ol class="m-0 grid list-none gap-6 border-l-2 border-border p-0 pl-6">
 				{#each m.about.story as step (step)}
 					<li class={timelineStep}>{step}</li>
@@ -606,8 +577,7 @@
 
 <section class="pb-16 md:pb-24" aria-labelledby="voices-title">
 	<div class={homeWidth}>
-		<h2 id="voices-title" class={sectionTitle}>{m.voices.title}</h2>
-		<Separator class={headingTrace} />
+		<h2 id="voices-title" class="{sectionTitle} mb-8 md:mb-12">{m.voices.title}</h2>
 		<div class="grid gap-12 md:grid-cols-2 lg:gap-20">
 			{#each m.voices.quotes as quote (quote.by)}
 				<figure class="m-0 grid content-start gap-5">
@@ -629,16 +599,14 @@
 
 <section id="join" class="scroll-mt-8 pb-16 md:pb-24" aria-labelledby="who-title">
 	<div class={homeWidth}>
-		<h2 id="who-title" class={sectionTitle}>{m.who.title}</h2>
-		<Separator class={headingTrace} />
+		<h2 id="who-title" class="{sectionTitle} mb-8 md:mb-12">{m.who.title}</h2>
 		<!-- Who, then the clock footnote, beside the Discord card from 48rem; phones end on the invite. -->
 		<div class="grid items-start gap-12 md:grid-cols-2 lg:gap-20">
 			<div class="grid content-start gap-12">
 				{#each m.who.groups as group (group.title)}
 					<div class="grid content-start gap-3">
 						<h3 class={stepTitle}>{group.title}</h3>
-						<!-- The association name is the same in both locales, so it is linked in place. -->
-						<p class="text-muted-foreground">{#each group.text.split('The Resistance') as part, i (i)}{#if i}<a href={THE_RESISTANCE} target="_blank" rel="external noopener">The Resistance<span class="sr-only"> {i18n.m.newTab}</span></a>{/if}{part}{/each}</p>
+						<p class="text-muted-foreground">{@render withAssociation(group.text)}</p>
 					</div>
 				{/each}
 				<p class="max-w-[var(--measure)] text-muted-foreground">{m.who.hours} <a href={m.hero.hoursSource} target="_blank" rel="external noopener">{m.hero.hours}<span class="sr-only"> {i18n.m.newTab}</span></a>.</p>

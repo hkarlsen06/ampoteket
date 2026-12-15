@@ -344,7 +344,8 @@ use a generic IC. Callers reserve its dimensions; no animation, no bordered surf
 
 **Header and menu:** one DOM with CSS-only presentation (`Collapsible.Content
 forceMount`). The row holds the home link (§6), icon-only links (Admin; catalog and cart as a
-gapless pair) and a 48 px menu button; Discord and Instagram live in the workshop section and the footer. The menu holds Contact at every width; at
+gapless pair) and a 48 px menu button. Discord and Instagram appear under the hero
+and in the footer. The menu holds Contact at every width. At
 ≤ 40rem the catalog and Admin links join it above Contact. It floats over the page (a 16rem panel
 on desktop, full width at ≤ 40rem) and closes on Escape, outside tap or navigation;
 with `html.no-js` it is the header's second row, so links work without JavaScript.
@@ -371,8 +372,8 @@ blue, 2 px offset) plus a 2 px `--focus-contrast` box-shadow. An element with it
 the only focus style; primitives carry no `focus-visible:ring-*` classes. Where a
 `--yellow` outline marks a highlight, `--focus-contrast` gives it a dark edge.
 
-**Motion:** at most 160 ms ease-out for hover/press. The shelf map's wall↔cabinet
-zoom (450 ms, user-initiated) is the one spatial transition.
+**Motion:** use at most 160 ms ease-out for ordinary hover and press feedback.
+The homepage sign has a 560 ms spring and the shelf map zoom takes 450 ms.
 `prefers-reduced-motion: reduce` removes transitions and animations.
 
 **Never clipped.** Strokes and rings spread outward, so ink flush to a boundary is cut:
@@ -390,7 +391,7 @@ confirm each focus ring is whole.
 
 | Use | File (`static/brand/`) |
 |---|---|
-| Homepage | Compact `sign.svg` in the header and `masthead.svg` over the workshop |
+| Homepage | The header sign expands from `sign.svg` to `wordmark.svg` on hover or keyboard focus, instantly with reduced motion. The hero uses `masthead.svg`. |
 | Other headers | `wordmark.svg`: lit segments only, up to 11rem wide (9rem on phones) |
 | Mark | `mark-square-{180,64}.png`: touch icon, favicon and footer/admin mark |
 
@@ -408,7 +409,7 @@ The served photographs are Hjalmar Karlsen's, supplied for Ampoteket
 ([assets/photos/README.md](../assets/photos/README.md)). A photograph from elsewhere
 needs verified rights for every use and crop; a credit alone is not enough.
 
-- **The owner's photographs are credited once**, in the footer (`footer.about`), so
+- **The owner's photographs are credited once**, in the footer (`footer.credit`), so
   nothing sits on the pictures. A photograph from elsewhere carries its own credit in
   a `<figcaption>` naming the photographer, plus a source link when external.
 - **Sized for its slot.** `bun scripts/build-photos.ts` builds WebP derivatives into
@@ -439,7 +440,7 @@ needs verified rights for every use and crop; a credit alone is not enough.
 - Codes always in mono. A page uses **one** example code throughout (the landing
   page uses `RES-00026`). Prices only in catalog and checkout, always the exact
   database string, with «kr» / “NOK” via `currency()` / `formatMoney`, mono semibold.
-- The footer credit is translated («Foto og utvikler:» / “Photos and development:”); the name is not.
+- Translate the footer credit and keep the photographer's name unchanged.
 - People: buyers (members and guests alike, no accounts) are «du». **«admin» is an
   internal role name**, used only for the Admin login link, admin screens and docs.
   Buyer copy says «en frivillig» (or «noen i komiteen»), never «spør en admin».

@@ -568,7 +568,8 @@ export const nb = {
 	},
 	footer: {
 		links: 'Lenker',
-		about: 'Drives av The Resistance og RoboMEK. Foto og utvikler: Hjalmar Karlsen.',
+		about: 'Drives av The Resistance og RoboMEK.',
+		credit: 'Foto og utvikling av Hjalmar Karlsen.',
 		help: 'Kontakt oss',
 		news: 'Nyheter og arrangementer',
 		privacy: 'Personvern',
@@ -723,7 +724,7 @@ export const nb = {
 			hours: 'OsloMets åpningstider',
 			hoursSource: 'https://student.oslomet.no/apningstider',
 		},
-		/** The links below the workshop; brand names stay as written. */
+		/** The links below the hero. Keep the brand names as written. */
 		links: { label: 'Finn oss', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:
@@ -737,16 +738,12 @@ export const nb = {
 		},
 		about: {
 			title: 'Verkstedet',
-			body2:
-				'Jobb med egne prosjekter, bruk utstyr du ikke har hjemme, og heng med folk som holder på med det samme.',
+			body: 'Ta med prosjektet ditt til benken. Her kan du lodde, måle og feilsøke sammen med andre studenter.',
+			operators: 'The Resistance og RoboMEK driver verkstedet ved MEK på OsloMet.',
 			quote:
 				'I stedet for å vente i ukevis på deler, kan du ofte finne det du trenger her og komme i gang på minutter.',
 			quoteBy: 'Eirik Holm, tidligere leder for Ampoteket',
 			sourceText: 'Les saken hos OsloMet',
-			facts: [
-				{ term: 'Drives av', value: 'The Resistance og RoboMEK', chips: ['The Resistance', 'RoboMEK'] },
-				{ term: 'Fagmiljø', value: 'MEK, OsloMet' }
-			],
 			storyTitle: 'Bygget av studenter',
 			story: [
 				'Studentene fant rommet, kartla behovene og overbeviste OsloMet',
@@ -758,7 +755,7 @@ export const nb = {
 			openedLed: '26.02.2026'
 		},
 		voices: {
-			title: 'Bygg det du brenner for',
+			title: 'Fra kretser til miksere',
 			quotes: [
 				{
 					text: 'Å ha dette verkstedet gjør at jeg kan utvikle prosjekter jeg brenner for, teste kretser og få mer praktisk forståelse av det vi lærer.',

@@ -560,7 +560,8 @@ export const en: Messages = {
 	},
 	footer: {
 		links: 'Links',
-		about: 'Run by The Resistance and RoboMEK. Photos and development: Hjalmar Karlsen.',
+		about: 'Run by The Resistance and RoboMEK.',
+		credit: 'Photos and development by Hjalmar Karlsen.',
 		help: 'Contact us',
 		news: 'News and events',
 		privacy: 'Privacy',
@@ -715,7 +716,7 @@ export const en: Messages = {
 			hours: 'OsloMet opening hours',
 			hoursSource: 'https://student.oslomet.no/en/opening-hours',
 		},
-		/** The links below the workshop; brand names stay as written. */
+		/** The links below the hero. Keep the brand names as written. */
 		links: { label: 'Find us', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:
@@ -728,17 +729,13 @@ export const en: Messages = {
 				'The wall of parts drawers: blue cabinets of labelled, clear drawers full of components.'
 		},
 		about: {
-			title: 'The workshop',
-			body2:
-				"Work on your own projects, use equipment you don't have at home, and hang out with people building the same kind of thing.",
+			title: 'Workshop',
+			body: 'Bring your project to the bench. Solder, take measurements and troubleshoot alongside other students.',
+			operators: 'The Resistance and RoboMEK run the workshop at OsloMet’s MEK department.',
 			quote:
 				'Instead of waiting weeks for parts, you can often find what you need here and get going in minutes.',
 			quoteBy: 'Eirik Holm, former head of Ampoteket',
 			sourceText: 'Read the story at OsloMet (Norwegian)',
-			facts: [
-				{ term: 'Run by', value: 'The Resistance and RoboMEK', chips: ['The Resistance', 'RoboMEK'] },
-				{ term: 'Department', value: 'MEK, OsloMet' }
-			],
 			storyTitle: 'Built by students',
 			story: [
 				'Students found the room, mapped what it needed and convinced OsloMet',
@@ -750,7 +747,7 @@ export const en: Messages = {
 			openedLed: '26.02.2026'
 		},
 		voices: {
-			title: 'Build what you care about',
+			title: 'From circuits to mixers',
 			quotes: [
 				{
 					text: 'Having this workshop lets me develop projects I care about, test circuits and get a more practical understanding of what we learn.',
