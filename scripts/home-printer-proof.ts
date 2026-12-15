@@ -22,13 +22,10 @@ try {
 		// Both locales render the same geometry; exercise their accessible descriptions too.
 		await page.goto(`${origin}${colorScheme === 'dark' ? '/en' : ''}`);
 		const viewer = page.locator('model-viewer#home-printer');
-		// The viewer and its GLB load only when the models are about a screen away.
+		// Opening the homepage for parts should not download the 3D equipment.
 		await page.waitForLoadState('networkidle');
 		const printer = page.locator('img[src="/models/bambu-p2s.webp"], model-viewer#home-printer');
-		// The desktop layout can already place the equipment inside the preload margin.
-		if (await printer.evaluate(element => element.getBoundingClientRect().top > innerHeight * 2)) {
-			await expect(viewer).toHaveCount(0);
-		}
+		await expect(viewer).toHaveCount(0);
 		await printer.scrollIntoViewIfNeeded();
 		await viewer.waitFor();
 		await viewer.scrollIntoViewIfNeeded();

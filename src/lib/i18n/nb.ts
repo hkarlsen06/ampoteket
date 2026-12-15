@@ -706,10 +706,13 @@ export const nb = {
 		title: 'Ampoteket | Studentenes elektronikkverksted på OsloMet',
 		description:
 			'Ampoteket er elektronikkverkstedet i Pilestredet 35, drevet av studenter. Loddeplasser, oscilloskop, to 3D-printere og en delehylle du handler fra selv.',
+		nav: { label: 'På denne siden', workshop: 'Verkstedet', equipment: 'Utstyr', shelf: 'Delehylla', join: 'Bli med' },
 		hero: {
-			title: 'Lodd, bygg og hent delene selv',
-			lede: 'Loddeplasser, oscilloskop, to 3D‑printere og en hylle med deler, midt i Pilestredet 35.',
-			parts: 'Se delekatalogen',
+			title: 'Fra idé til',
+			accent: 'kretskort.',
+			lede: 'Ampoteket er studentenes elektronikkverksted på OsloMet. Her kan du lodde, 3D-printe og plukke deler rett fra hylla.',
+			parts: 'Delekatalog',
+			explore: 'Se verkstedet',
 			maintenance: 'Nettbutikken er stengt for vedlikehold',
 			news: 'Hva skjer',
 			place: 'PS126 · Pilestredet 35',
@@ -721,7 +724,7 @@ export const nb = {
 			hours: 'OsloMets åpningstider',
 			hoursSource: 'https://student.oslomet.no/apningstider',
 		},
-		/** The link strip right under the hero's first screen; brand names stay as written. */
+		/** The links beneath the circuit board; brand names stay as written. */
 		links: { label: 'Finn oss', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:
@@ -734,7 +737,7 @@ export const nb = {
 				'Veggen med deleskuffer: blå kabinetter med merkede, gjennomsiktige skuffer fulle av komponenter.'
 		},
 		about: {
-			title: 'Dette er Ampoteket',
+			title: 'Verkstedet',
 			body2:
 				'Jobb med egne prosjekter, bruk utstyr du ikke har hjemme, og heng med folk som holder på med det samme.',
 			quote:
@@ -792,7 +795,7 @@ export const nb = {
 		shelf: {
 			title: 'Delehylla',
 			body1:
-				'Hver del har sin egen skuff, og på skuffen sitter en lapp med delekode og QR-kode. Lappen er alt du trenger for å finne delen igjen.',
+				'På hver skuff finner du en delekode og en QR-kode.',
 			labelIntro: 'Eksempel på lapp:',
 			labelName: '22 kΩ',
 			steps: [

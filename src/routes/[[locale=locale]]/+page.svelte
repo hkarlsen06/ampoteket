@@ -5,7 +5,10 @@
 	import XIcon from 'phosphor-svelte/lib/XIcon';
 	import MapTrifoldIcon from 'phosphor-svelte/lib/MapTrifoldIcon';
 	import QrCodeIcon from 'phosphor-svelte/lib/QrCodeIcon';
-	import CpuIcon from 'phosphor-svelte/lib/CpuIcon';
+	import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon';
+	import ArrowDownIcon from 'phosphor-svelte/lib/ArrowDownIcon';
+	import QuotesIcon from 'phosphor-svelte/lib/QuotesIcon';
+	import PlusIcon from 'phosphor-svelte/lib/PlusIcon';
 	import ClockIcon from 'phosphor-svelte/lib/ClockIcon';
 	import NewspaperIcon from 'phosphor-svelte/lib/NewspaperIcon';
 	import InstagramLogoIcon from 'phosphor-svelte/lib/InstagramLogoIcon';
@@ -26,8 +29,6 @@
 	import Brackets from '#lib/Brackets.svelte';
 	import type { PageData } from './$types';
 	import { pageContainer, formActions, sheetBody, shelfPickerSheet } from '#lib/ui.js';
-	// The page renders without API reads, so nothing delays its first byte; the shelf
-	// picker loads live topology and drawer contents in the browser when opened.
 	import { goto } from '$app/navigation';
 	import { DISCORD_INVITE, GOOGLE_MAPS, INSTAGRAM, LINKEDIN, MAZEMAP, PROD_ORIGIN, THE_RESISTANCE, getI18n } from '#lib/i18n/index.js';
 
@@ -106,7 +107,7 @@
 		return () => observer.disconnect();
 	});
 
-	// The link strip under the hero.
+	const stripLink = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm text-night-foreground/80 no-underline hover:text-night-foreground';
 	const stripLinks = $derived([
 		{ href: DISCORD_INVITE, label: m.links.discord, icon: DiscordLogo },
 		{ href: INSTAGRAM, label: m.links.instagram, icon: InstagramLogoIcon },
@@ -153,14 +154,14 @@
 		const stage = printerStage;
 		const soldering = solderingStage;
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		// The viewer and three.js load only once the models are about a screen away.
+		// Give the viewer a short head start without fetching both models for catalog visitors.
 		let near = false;
 		const nearby = new IntersectionObserver((entries) => {
 			if (!entries.some((entry) => entry.isIntersecting)) return;
 			near = true;
 			nearby.disconnect();
 			updateModels();
-		}, { rootMargin: '100% 0px' });
+		}, { rootMargin: '160px 0px' });
 		const rotatePrinter = () => {
 			const viewer = printerStage?.querySelector('model-viewer');
 			if (!viewer || !printerStage) return;
@@ -298,21 +299,19 @@
 		goto(i18n.href(`/p/${encodeURIComponent(clean)}`));
 	}
 
-	// Every section below the hero opens with its h2 over a circuit-trace rule
-	// that starts at a pad under the heading's first letter.
-	const sectionTitle = 'pb-4';
-	// Equipment panels: a light display title and marker rows beside a model.
-	const panelTitle = 'text-[clamp(1.75rem,1.3rem+2vw,2.75rem)] font-light tracking-tight';
+	const homeWidth = pageContainer({ width: 'home' });
+	const sectionTitle = 'text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] tracking-[-0.035em]';
+	const panelTitle = 'text-[clamp(1.5rem,1.25rem+1vw,2rem)] tracking-tight';
 	const panelList = 'm-0 list-none p-0';
 	const panelItem = 'flex items-baseline gap-4 py-3';
 	const panelMarker = 'size-1.5 shrink-0 -translate-y-0.5 bg-primary';
 	// A pad centred on the timeline's trace (the list's 2px left border, 1.5rem away)
 	// and on the step's first line.
-	const timelineStep = 'relative before:absolute before:top-[calc(0.5lh-5px)] before:-left-[calc(1.5rem+6px)] before:size-2.5 before:rounded-full before:bg-border';
+	const timelineStep = 'relative before:absolute before:top-[calc(0.5lh-5px)] before:-left-[calc(1.5rem+6px)] before:size-2.5 before:rounded-full before:bg-primary';
 	const leadText = 'text-[clamp(1.125rem,1rem+0.4vw,1.3125rem)] text-muted-foreground';
 	const stepTitle = 'text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] font-light tracking-tight';
-	const modelStage = 'aspect-square w-full max-w-[28rem] justify-self-center';
-	const headingTrace = 'relative mb-8 bg-border data-horizontal:h-0.5 before:absolute before:top-1/2 before:left-0 before:size-2.5 before:-translate-y-1/2 before:rounded-full before:bg-border md:mb-10';
+	const modelStage = 'row-start-1 aspect-square w-full max-w-[24rem] justify-self-center';
+	const headingTrace = 'relative mt-5 mb-8 mr-auto bg-primary data-horizontal:h-0.5 data-horizontal:w-14 after:absolute after:top-1/2 after:right-0 after:size-2 after:-translate-y-1/2 after:rounded-full after:bg-primary';
 
 	// Search engines read the site name, logo, address and Instagram profile from this.
 	// `<` is escaped so copy can never close the script element. The tag is built here
@@ -340,98 +339,72 @@
 	{@html structuredData}
 </svelte:head>
 
-<!-- The storefront, the link strip, then the room with the quote: three rows of one
-     night stage. Where scroll-driven animation runs and motion is welcome, the storefront
-     recedes as it leaves and the room opens out from under the strip (app.css). -->
-<section class="focus-night relative isolate bg-night" aria-labelledby="hero-title">
-	<!-- Clip, not hidden: a scroll container would capture the photographs' view timelines. -->
-	<div class="relative grid overflow-clip">
-		<!-- Phones: the window between the status strip and the copy, fading into the
-		     night; short screens give it less height so the headline stays on the
-		     feathered floor. From 64rem: the
-		     photograph fills the right of the stage, feathered on three sides, and is
-		     lowered 12% so the lit window is centred on the copy rather than riding high.
-		     The mask sits on the image, so the feather moves with it. -->
-		<figure class="relative col-start-1 row-start-1 m-0 h-[clamp(10rem,100svh-24rem,56svh)] origin-[46%_38%] max-lg:mt-15 md:max-lg:mt-19 lg:ml-[40%] lg:h-auto lg:origin-[35%_50%] scroll-motion:storefront-leave">
-			<img class="absolute inset-0 size-full object-cover object-[28%_50%] mask-b-from-55% max-lg:mask-t-from-85% lg:translate-y-[12%] lg:object-[0%_50%] lg:mask-l-from-75% lg:mask-y-from-75%"
-				srcset={photoSrcset('storefront')} sizes="(min-width: 64rem) 60vw, 130vw" src="/photos/storefront-1280.webp" width="4066" height="3100"
-				alt={m.photos.storefront} fetchpriority="high" />
-			<div class="absolute inset-0 bg-night opacity-0 scroll-motion:storefront-dim" aria-hidden="true"></div>
-		</figure>
-		<!-- Viewfinder corners around the scene; artwork only. -->
-		<div class="pointer-events-none relative z-30 col-start-1 row-start-1 hidden lg:block" aria-hidden="true"><Brackets class="inset-4 text-night-muted" /></div>
-		<div class={pageContainer({ class: 'relative z-10 col-start-1 row-start-1 grid min-h-[calc(100svh-var(--header-h))] w-full grid-cols-[minmax(0,1fr)] content-end pt-16 pb-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:content-center lg:py-24' })}>
-			<!-- Sized to its own column, so a wide fallback font cannot push the headline
-			     or lede into the photograph; smaller on short screens, where the pinned
-			     stage cannot grow and the copy would reach the status strip. -->
-			<div class="@container grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-5 md:gap-6 scroll-motion:copy-leave">
-				<h1 id="hero-title" class="w-full min-w-0 max-w-[16ch] text-[clamp(2.25rem,12.5cqi,5.25rem)] text-night-foreground [@media(max-height:40rem)]:text-[clamp(1.75rem,10cqi,3rem)]">{m.hero.title}</h1>
-				<p class="w-full min-w-0 max-w-[var(--measure-lede)] text-[clamp(1.125rem,1rem+0.6vw,1.375rem)] text-night-muted">{m.hero.lede}</p>
-				<div class={[formActions, 'min-w-0 max-w-full phone:items-stretch']}>
-					{#if !data.salesOpen}
-					<!-- Holds the scan dock's place so the hero's fit test still runs. -->
-					<Badge bind:ref={scanDock} variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base text-night-foreground"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
-					{:else}
-					<Button variant="night" class="min-w-42 px-6 whitespace-nowrap phone:min-w-0 phone:flex-[1_1_auto] phone:px-4 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}><Icon icon={CpuIcon} />{m.hero.parts}</Button>
-					<Button variant="night" class="hidden grow px-4 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}><Icon icon={QrCodeIcon} />{i18n.m.scanner.action}</Button>
-					{/if}
-					{#if data.hasNews}<Button variant="night-outline" class="px-6 whitespace-nowrap phone:basis-full phone:px-4" href={i18n.href('/news')}><Icon icon={NewspaperIcon} />{m.hero.news}</Button>{/if}
-				</div>
+<section class="scheme-night bg-night" aria-labelledby="hero-title">
+	<div class={pageContainer({ width: 'home', class: 'grid grid-cols-1 items-center gap-6 pt-6 pb-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-8 md:py-16 lg:gap-12 lg:py-20' })}>
+		<div class="@container grid min-w-0 grid-cols-1 justify-items-start gap-4 lg:gap-6">
+			<h1 id="hero-title" class="w-full text-[clamp(2rem,18cqi,6.5rem)] leading-[0.98] tracking-[-0.04em]">
+				{m.hero.title} <span class="block text-night-accent">{m.hero.accent}</span>
+			</h1>
+			<p class="max-w-[var(--measure-lede)] text-base leading-normal text-night-foreground/80 md:text-lg lg:text-xl">{m.hero.lede}</p>
+			<div class={[formActions, 'mt-1 w-full phone:gap-2 lg:gap-4']}>
+				{#if data.salesOpen}
+					<Button variant="night" class="gap-2 px-2 phone:grow lg:gap-3 lg:min-h-14 lg:px-6 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowRightIcon} class="size-5" weight="bold" /></Button>
+					<Button variant="night-outline" class="hidden grow px-2 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}><Icon icon={QrCodeIcon} class="size-5" />{i18n.m.scanner.action}</Button>
+				{:else}
+					<Badge variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
+				{/if}
+				{#if data.hasNews}
+					<Button variant="night-outline" class="px-2 phone:basis-full lg:min-h-14 lg:px-6" href={i18n.href('/news')}><Icon icon={NewspaperIcon} class="size-5" />{m.hero.news}</Button>
+				{:else}
+					<Button variant="night-outline" class="px-2 phone:hidden lg:min-h-14 lg:px-6" href={i18n.href('/') + '#workshop'}>{m.hero.explore}<Icon icon={ArrowDownIcon} class="size-5" /></Button>
+				{/if}
 			</div>
 		</div>
-		<!-- The link strip: a quiet seam between the storefront and the room, below the first
-		     screen, in the voice of the place/clock row. Phones show the symbols only. It sticks
-		     under the header through the room and leaves with it (the stage is its containing
-		     block); nothing focusable sits beneath it, so scroll padding stays the header's. -->
-		<nav class="sticky top-[var(--header-h)] z-30 col-start-1 row-start-2 self-start border-y border-night-border bg-night" aria-label={m.links.label}>
-			<ul class={pageContainer({ class: 'flex list-none flex-wrap items-center justify-center gap-x-10 py-1 text-sm phone:gap-x-6' })}>
-				{#each stripLinks as link (link.href)}
-					<li><a href={link.href} target="_blank" rel="external noopener" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm text-night-muted no-underline hover:text-night-foreground"><Icon icon={link.icon} class="size-4 text-current phone:size-5" /><span class="phone:sr-only">{link.label}</span><span class="sr-only"> {i18n.m.newTab}</span></a></li>
-				{/each}
-			</ul>
-		</nav>
-		<!-- Inside: the room at night, and the page's best sentence over its dark floor. -->
-		<div class="relative z-20 col-start-1 row-start-3 grid min-h-[85svh] content-end">
-			<figure class="absolute inset-0 m-0 scroll-motion:room-open">
-				<img class="absolute inset-0 size-full object-cover object-[30%_40%] lg:object-[50%_35%]"
-					srcset={photoSrcset('workshop')} sizes="(min-width: 64rem) 100vw, 230vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
-					alt={m.photos.workshop} loading="lazy" decoding="async" />
-				<div class="absolute inset-0 bg-[linear-gradient(to_top,var(--night),color-mix(in_srgb,var(--night)_55%,transparent)_40%,transparent_70%)]" aria-hidden="true"></div>
-			</figure>
-			<figure class={pageContainer({ class: 'relative m-0 w-full pt-24 pb-24 max-md:pr-10 md:pb-16 lg:pb-24 scroll-motion:quote-rise' })}>
-				<blockquote class="m-0 border-l-2 border-night-accent pl-6 md:pl-8"><p class="max-w-[24ch] text-[clamp(1.75rem,1.1rem+2.6vw,3.5rem)] leading-[1.1] font-light tracking-tight text-night-foreground">{m.about.quote}</p></blockquote>
-				<figcaption class="mt-5 pl-6 text-sm text-night-muted md:pl-8">{m.about.quoteBy}</figcaption>
-			</figure>
-		</div>
-		<!-- The instrument strip: the room and Oslo time. The room links to MazeMap under
-		     its logo (cropped from use.mazemap.com), which students know from campus; the
-		     clock links to the OsloMet hours it is coloured by. -->
-		<div class="absolute inset-x-0 top-0 z-30">
-			<div class={pageContainer({ class: 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-4 text-sm text-night-muted md:pt-8' })}>
-				<a href={MAZEMAP} target="_blank" rel="external noopener" class="inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-sm text-night-muted no-underline hover:text-night-foreground"><img src="/mazemap.webp" alt="" width="20" height="20" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
-				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-sm text-night-muted no-underline hover:text-night-foreground"><span class="grid">{#each [m.hero.open, m.hero.closed] as status (status)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">{status}</span>{/each}<span class="col-start-1 row-start-1">{open === undefined ? '' : open ? m.hero.open : m.hero.closed}</span></span><Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="border-night-border text-sm whitespace-nowrap" /><span class="sr-only">{m.hero.hours} {i18n.m.newTab}</span></a>
-			</div>
+		<div class="relative isolate row-start-1 grid w-full place-items-center md:col-start-2" aria-hidden="true">
+			<div class="absolute inset-x-0 -inset-y-6 bg-[radial-gradient(circle,var(--night-border)_1px,transparent_1.25px)] bg-[size:16px_16px] mask-radial-from-50% mask-radial-to-75% md:-inset-x-8 md:-inset-y-16"></div>
+			<!-- Trim the black corners around the board so the grid continues behind it. -->
+			<img class="relative w-[min(90%,38svh)] -rotate-6 [clip-path:polygon(0_21%,14%_18%,15%_7%,47%_0,89%_0,100%_64%,100%_78%,12%_100%,0_44%)] md:w-[95%]" src="/circuit-768.webp"
+				srcset="/circuit-768.webp 768w, /circuit-1152.webp 1152w" sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 48vw, min(90vw,38svh)"
+				width="1152" height="768" fetchpriority="high" alt="" />
+			{#each ['top-0 left-0', 'top-0 right-0', 'bottom-0 left-0', 'bottom-0 right-0'] as corner (corner)}
+				<Icon icon={PlusIcon} class="absolute size-4 text-night-muted {corner}" />
+			{/each}
 		</div>
 	</div>
-	<Separator class="absolute inset-x-0 bottom-0 bg-night-border" />
+	<div class="border-y border-night-border">
+		<div class={pageContainer({ width: 'home', class: 'flex flex-wrap items-center justify-between gap-x-6 py-2 text-sm md:py-3' })}>
+			<div class="flex grow flex-wrap items-center justify-between gap-x-2 md:gap-x-6 md:justify-start">
+				<a href={MAZEMAP} target="_blank" rel="external noopener" class={stripLink}><img src="/mazemap.webp" alt="" width="20" height="20" />{m.hero.place}<span class="sr-only">, {m.hero.map} {i18n.m.newTab}</span></a>
+				<a href={m.hero.hoursSource} target="_blank" rel="external noopener" class={stripLink}>
+					<span class="grid no-js:hidden">
+						{#each [m.hero.open, m.hero.closed] as status (status)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">{status}</span>{/each}
+						<span class="col-start-1 row-start-1">{open === undefined ? '' : open ? m.hero.open : m.hero.closed}</span>
+					</span>
+					<Led value={clock} label={m.hero.clockTime(clock)} red={!open} size="small" class="w-[5em] border-night-border text-base whitespace-nowrap no-js:hidden" />
+					<span class="sr-only no-js:not-sr-only">{m.hero.hours}</span><span class="sr-only"> {i18n.m.newTab}</span>
+				</a>
+			</div>
+			<nav class="grow md:grow-0" aria-label={m.links.label}>
+				<ul class="m-0 flex list-none flex-wrap items-center justify-around gap-x-2 p-0 md:gap-x-5 lg:gap-x-8">
+					{#each stripLinks as link (link.href)}
+						<li><a href={link.href} target="_blank" rel="external noopener" class={stripLink}><Icon icon={link.icon} class="size-5" /><span class="max-lg:sr-only">{link.label}</span><span class="sr-only"> {i18n.m.newTab}</span></a></li>
+					{/each}
+				</ul>
+			</nav>
+		</div>
+	</div>
 </section>
 
-<section class="py-16 md:py-24" aria-labelledby="about-title">
-	<div class={pageContainer()}>
-		<h2 id="about-title" class={sectionTitle}>{m.about.title}</h2>
-		<Separator class={headingTrace} />
-		<!-- What the room is for and who runs it, beside how students built it. The
-		     source link covers every quote and fact from the hero to «Bygg det du brenner for». -->
-		<div class="grid items-start gap-12 md:mt-8 md:grid-cols-2">
-			<div class="grid justify-items-start gap-8">
-				<div class="grid justify-items-start gap-4">
-					<p class={leadText}>{m.about.body2}</p>
-					<a href={ARTICLE} target="_blank" rel="external noopener">{m.about.sourceText}<span class="sr-only"> {i18n.m.newTab}</span></a>
-				</div>
-				<!-- A short spec table: label and value on one line, so it scans at a glance. -->
-				<dl class="m-0 grid gap-y-5">
+<section id="workshop" class="py-16 md:pb-24" aria-labelledby="about-title">
+	<div class={pageContainer({ width: 'home', class: 'grid items-start gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
+		<div>
+			<h2 id="about-title" class={sectionTitle}>{m.about.title}</h2>
+			<Separator class={headingTrace} />
+			<div class="grid gap-6">
+				<p class={leadText}>{m.about.body2}</p>
+				<dl class="m-0 grid w-full gap-y-4">
 					{#each m.about.facts as fact (fact.term)}
-						<div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3 md:gap-4">
+						<div class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 lg:grid-cols-[7rem_minmax(0,1fr)]">
 							<dt class="text-sm text-muted-foreground">{fact.term}</dt>
 							<dd class="m-0">
 								{#if fact.chips}
@@ -455,71 +428,19 @@
 					{/each}
 				</dl>
 			</div>
-			<!-- How the room came to be, as a trace with a pad per step. The section heading
-			     names the column; the list's accessible name says what the steps are. Only
-			     the opening has a date in the source, so only it gets an LED cell. -->
-			<ol class="m-0 grid list-none gap-6 border-l-2 border-border p-0 pl-6" aria-label={m.about.storyTitle}>
-				{#each m.about.story as step (step)}
-					<li class={timelineStep}>{step}</li>
-				{/each}
-				<!-- The visible word is decoration; the cell's label reads the whole step. -->
-				<li class="{timelineStep} flex items-center gap-3">
-					<Led value={m.about.openedLed} label={m.about.opened} size="small" /><span aria-hidden="true">{m.about.openedStep}</span>
-				</li>
-			</ol>
 		</div>
+		<img class="aspect-[3/2] w-full rounded-xl object-cover object-[50%_30%]"
+			srcset={photoSrcset('workshop')} sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 46vw, 100vw" src="/photos/workshop-1280.webp" width="5425" height="3876"
+			alt={m.photos.workshop} loading="lazy" decoding="async" />
 	</div>
 </section>
 
-<!-- What members make here, in their own words, before the tools they use for it.
-     Follows «Dette er Ampoteket» on the same surface, which already supplies the gap. -->
-<section class="pb-16 md:pb-24" aria-labelledby="voices-title">
-	<div class={pageContainer()}>
-		<h2 id="voices-title" class={sectionTitle}>{m.voices.title}</h2>
+<section id="equipment" class="scroll-mt-8 pb-16 md:pb-24" aria-labelledby="gear-title">
+	<div class={homeWidth}>
+		<h2 id="gear-title" class={sectionTitle}>{m.facilities.title}</h2>
 		<Separator class={headingTrace} />
-		<div class="grid gap-12 md:mt-8 md:grid-cols-2">
-			{#each m.voices.quotes as quote (quote.by)}
-				<figure class="m-0 grid content-start gap-5 border-l-2 border-primary pl-6 md:pl-8">
-					<blockquote class="m-0"><p class="text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] leading-snug font-light tracking-tight">{quote.text}</p></blockquote>
-					<figcaption class="grid justify-items-start gap-3">
-						<span class="text-sm text-muted-foreground">{quote.by}</span>
-						<ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={m.voices.tagsLabel}>
-							{#each quote.tags as tag (tag)}
-								<li><Badge variant="outline" class="h-auto px-2 py-1 font-normal text-foreground">{tag}</Badge></li>
-							{/each}
-						</ul>
-					</figcaption>
-				</figure>
-			{/each}
-		</div>
-	</div>
-</section>
-
-<!-- Follows «Bygg det du brenner for» on the same surface, which already supplies the gap. -->
-<section class="pb-16 md:pb-24" aria-labelledby="gear-title">
-	<!-- A night stage the width of the screen with the whole bench photograph in it,
-	     feathered into the black and switching on like a screen as it scrolls into
-	     view. Phones show it uncropped at full width with the heading just under its
-	     faded foot. From 64rem it is as tall as the screen allows (never wider than the
-	     screen), centred, so the meters and the lit trainer are seen together, and the
-	     heading sits on the dark wall between them. -->
-	<div class="scheme-night relative isolate grid bg-night">
-		<div class={pageContainer({ class: 'relative z-10 grid min-h-[calc(74.6vw+5rem)] w-full content-end pb-2 lg:min-h-[calc(100svh-var(--header-h))] lg:content-center lg:pb-[18svh]' })}>
-			<div class="max-w-md">
-				<h2 id="gear-title" class={sectionTitle}>{m.facilities.title}</h2>
-				<Separator class={headingTrace} />
-			</div>
-		</div>
-		<figure class="absolute inset-x-0 top-0 m-0 lg:inset-y-0 lg:flex lg:items-center lg:justify-center">
-			<img class="block h-auto w-full mask-t-from-90% mask-b-from-70% lg:h-[min(100%,74.6vw)] lg:w-auto lg:mask-x-from-85% lg:mask-y-from-85% scroll-motion:power-on"
-				srcset={photoSrcset('bench')} sizes="(min-width: 64rem) 75vw, 100vw" src="/photos/bench-1280.webp" width="5483" height="4090"
-				alt={m.photos.bench} loading="lazy" decoding="async" />
-		</figure>
-	</div>
-	<div class={pageContainer()}>
-		<!-- Two panels: a list beside its scroll-driven model. -->
-		<div class="mt-16 grid gap-16 md:mt-24 md:gap-20">
-			<div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+		<div class="grid gap-12 md:grid-cols-2 lg:gap-20">
+			<div class="grid min-w-0 content-start gap-6">
 				<div class="grid content-start gap-5">
 					<h3 class={panelTitle}>{m.facilities.gearTitle}</h3>
 					<ul class={panelList}>
@@ -536,9 +457,8 @@
 					{/if}
 				</div>
 			</div>
-			<div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
-				<!-- Mirrored from 48rem so the two models read as a pair. -->
-				<div class="grid content-start gap-5 md:order-last">
+			<div class="grid min-w-0 content-start gap-6">
+				<div class="grid content-start gap-5">
 					<h3 class={panelTitle}>{m.facilities.eventsTitle}</h3>
 					<ul class={panelList}>
 						{#each m.facilities.events as item, idx (item)}
@@ -558,45 +478,27 @@
 	</div>
 </section>
 
-<!-- `band`: hairlines across the page split the workshop and the shelf into two acts. -->
-<section aria-labelledby="shelf-title">
-	<Separator />
-	<div class={pageContainer({ class: 'py-16 md:py-24' })}>
-		<h2 id="shelf-title" class={sectionTitle}>{m.shelf.title}</h2>
-		<Separator class={headingTrace} />
-		<!-- The real wall the shelf map draws, in a rounded night frame at content width
-		     with the three steps on it (`scheme-night` keeps the frame dark with light
-		     text in both schemes). The photograph fills the frame's top: 4:3 on phones,
-		     16:10 from 48rem, close to its own 1.24:1. From 64rem it fades to black at
-		     the foot and the steps sit there in three columns; below 64rem the frame
-		     grows and the steps continue under the faded photograph. -->
-		<div class="scheme-night grid overflow-hidden rounded-xl bg-night">
-			<figure class="relative col-start-1 row-start-1 m-0">
-				<img class="block aspect-[4/3] w-full object-cover mask-b-from-70% md:aspect-[16/10] md:object-[50%_55%] lg:mask-b-from-45% lg:mask-b-to-88%"
-					srcset={photoSrcset('drawers')} sizes="(min-width: 72rem) 72rem, 100vw" src="/photos/drawers-1280.webp" width="3418" height="2757"
-					alt={m.photos.drawers} loading="lazy" decoding="async" />
-			</figure>
-			<!-- Hairline rows on phones, three columns from 48rem. -->
-			<ol class="relative col-start-1 row-start-2 m-0 -mt-8 grid list-none px-5 pb-2 md:mt-0 md:grid-cols-3 md:gap-8 md:px-8 md:pt-2 md:pb-8 lg:row-start-1 lg:self-end lg:gap-12 lg:px-10 lg:pb-10">
-				{#each m.shelf.steps as step, idx (step.n)}
-					<li>
-						{#if idx > 0}<Separator class="md:hidden" />{/if}
-						<Item.Root variant="row" class="items-start gap-5 py-6 md:py-0">
-							<Item.Media class="self-start"><Led value={String(step.n)} label={m.shelf.stepLabel(step.n)} size="step" /></Item.Media>
-							<Item.Content class="min-w-0 gap-2">
-								<Item.Title><h3 class={stepTitle}>{step.title}</h3></Item.Title>
-								<Item.Description class="text-base">{step.text}</Item.Description>
-							</Item.Content>
-						</Item.Root>
-					</li>
-				{/each}
-			</ol>
-		</div>
-		<!-- Lookup as a panel like the equipment ones: description and code entry
-		     beside the printed label, separated from the steps by space, not a rule. -->
-		<div class="mt-16 grid items-center gap-12 md:mt-24 md:grid-cols-2">
-			<div class="grid content-start justify-items-start gap-8">
-				<p class={leadText}>{m.shelf.body1}</p>
+<div class="scheme-night bg-night">
+	<div class={pageContainer({ width: 'home', class: 'grid items-center gap-6 py-12 md:grid-cols-2 md:gap-12 md:py-8 lg:gap-20' })}>
+		<!-- Rounded WebP dimensions vary slightly. Keep the shelf below fixed as the photo loads. -->
+		<img class="block aspect-[5483/4090] w-full object-contain mask-x-from-85% mask-y-from-85% scroll-motion:power-on"
+			srcset={photoSrcset('bench')} sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 46vw, 100vw" src="/photos/bench-1280.webp" width="5483" height="4090"
+			alt={m.photos.bench} loading="lazy" decoding="async" />
+		<figure class="m-0">
+			<Icon icon={QuotesIcon} weight="fill" class="mb-4 size-10 text-night-accent" />
+			<blockquote class="m-0"><p class="text-[clamp(1.5rem,1rem+1.5vw,2.5rem)] leading-tight tracking-tight">{m.about.quote}</p></blockquote>
+			<figcaption class="mt-5 text-sm text-muted-foreground">{m.about.quoteBy}</figcaption>
+		</figure>
+	</div>
+</div>
+
+<section id="shelf" class="border-y py-16 md:py-24" aria-labelledby="shelf-title">
+	<div class={homeWidth}>
+		<div class="grid items-center gap-8 md:grid-cols-2 lg:gap-20">
+			<div class="grid justify-items-start">
+				<h2 id="shelf-title" class={sectionTitle}>{m.shelf.title}</h2>
+				<Separator class={headingTrace} />
+				<p class="{leadText} mb-6">{m.shelf.body1}</p>
 				{#if data.salesOpen}
 				<Card.Root class="grid w-full max-w-sm min-w-0 gap-4 p-5 md:p-6">
 					<form class="code-form" action={i18n.href('/p')} method="get" onsubmit={openCode}>
@@ -650,24 +552,85 @@
 				</Card.Root>
 				{/if}
 			</div>
-			<!-- Viewfinder corners: the label is what the scanner reads. From 48rem it
-			     sits at the column's end so the pair spans the container edge to edge. -->
-			<figure class="relative m-0 w-full max-w-60 justify-self-center p-4 md:max-w-72 md:justify-self-end lg:max-w-80">
+			<figure class="relative m-0 w-full max-w-60 justify-self-center p-4 md:max-w-64">
 				<Brackets class="text-muted-foreground" />
 				<img class="h-auto w-full" src={`/labels/home-${i18n.locale}.svg`} width="45" height="45.6823" loading="lazy"
 					alt={`${m.shelf.labelIntro} RES-00026. ${m.shelf.labelName}`} />
 			</figure>
 		</div>
+		<div class="scheme-night mt-12 grid rounded-xl bg-night lg:grid-cols-2">
+			<img class="aspect-[4/3] w-full rounded-t-xl object-cover lg:h-full lg:rounded-l-xl lg:rounded-tr-none"
+				srcset={photoSrcset('drawers')} sizes="(min-width: 80rem) 38rem, (min-width: 64rem) 48vw, 100vw" src="/photos/drawers-1280.webp" width="3418" height="2757"
+				alt={m.photos.drawers} loading="lazy" decoding="async" />
+			<ol class="m-0 grid list-none content-center px-5 py-2 lg:px-10 lg:py-6">
+				{#each m.shelf.steps as step, idx (step.n)}
+					<li>
+						{#if idx > 0}<Separator />{/if}
+						<Item.Root variant="row" class="items-start gap-5 py-5">
+							<Item.Media class="self-start"><Led value={String(step.n)} label={m.shelf.stepLabel(step.n)} size="step" /></Item.Media>
+							<Item.Content class="min-w-0 gap-2">
+								<Item.Title><h3 class={stepTitle}>{step.title}</h3></Item.Title>
+								<Item.Description class="text-base">{step.text}</Item.Description>
+							</Item.Content>
+						</Item.Root>
+					</li>
+				{/each}
+			</ol>
+		</div>
 	</div>
-	<Separator />
 </section>
 
-<section class="py-16 md:py-24" aria-labelledby="who-title">
-	<div class={pageContainer()}>
+<section class="py-16 md:py-24" aria-labelledby="story-title">
+	<div class={pageContainer({ width: 'home', class: 'grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20' })}>
+		<div>
+			<h2 id="story-title" class={sectionTitle}>{m.about.storyTitle}</h2>
+			<Separator class={headingTrace} />
+			<ol class="m-0 grid list-none gap-6 border-l-2 border-border p-0 pl-6">
+				{#each m.about.story as step (step)}
+					<li class={timelineStep}>{step}</li>
+				{/each}
+				<!-- The visible word is decoration; the cell's label reads the whole step. -->
+				<li class="{timelineStep} flex flex-wrap items-center gap-3">
+					<Led value={m.about.openedLed} label={m.about.opened} size="small" /><span aria-hidden="true">{m.about.openedStep}</span>
+				</li>
+			</ol>
+			<a class="mt-5 inline-flex min-h-11 items-center" href={ARTICLE} target="_blank" rel="external noopener">{m.about.sourceText}<span class="sr-only"> {i18n.m.newTab}</span></a>
+		</div>
+		<img class="aspect-[3/2] w-full rounded-xl object-cover object-top md:order-first"
+			srcset={photoSrcset('storefront')} sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 46vw, 100vw" src="/photos/storefront-1280.webp" width="4066" height="3100"
+			alt={m.photos.storefront} loading="lazy" decoding="async" />
+	</div>
+</section>
+
+<section class="pb-16 md:pb-24" aria-labelledby="voices-title">
+	<div class={homeWidth}>
+		<h2 id="voices-title" class={sectionTitle}>{m.voices.title}</h2>
+		<Separator class={headingTrace} />
+		<div class="grid gap-12 md:grid-cols-2 lg:gap-20">
+			{#each m.voices.quotes as quote (quote.by)}
+				<figure class="m-0 grid content-start gap-5">
+					<Icon icon={QuotesIcon} weight="fill" class="size-9 text-primary" />
+					<blockquote class="m-0"><p class="text-[clamp(1.375rem,1.2rem+0.8vw,1.75rem)] leading-snug font-light tracking-tight">{quote.text}</p></blockquote>
+					<figcaption class="grid justify-items-start gap-3">
+						<span class="text-sm text-muted-foreground">{quote.by}</span>
+						<ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={m.voices.tagsLabel}>
+							{#each quote.tags as tag (tag)}
+								<li><Badge variant="outline" class="h-auto px-2 py-1 font-normal text-foreground">{tag}</Badge></li>
+							{/each}
+						</ul>
+					</figcaption>
+				</figure>
+			{/each}
+		</div>
+	</div>
+</section>
+
+<section id="join" class="scroll-mt-8 pb-16 md:pb-24" aria-labelledby="who-title">
+	<div class={homeWidth}>
 		<h2 id="who-title" class={sectionTitle}>{m.who.title}</h2>
 		<Separator class={headingTrace} />
 		<!-- Who, then the clock footnote, beside the Discord card from 48rem; phones end on the invite. -->
-		<div class="grid items-start gap-12 md:mt-8 md:grid-cols-2">
+		<div class="grid items-start gap-12 md:grid-cols-2 lg:gap-20">
 			<div class="grid content-start gap-12">
 				{#each m.who.groups as group (group.title)}
 					<div class="grid content-start gap-3">
@@ -678,7 +641,7 @@
 				{/each}
 				<p class="max-w-[var(--measure)] text-muted-foreground">{m.who.hours} <a href={m.hero.hoursSource} target="_blank" rel="external noopener">{m.hero.hours}<span class="sr-only"> {i18n.m.newTab}</span></a>.</p>
 			</div>
-			<Card.Root bind:ref={discordCard} class="grid min-w-0 gap-4 p-5 md:p-6">
+			<Card.Root bind:ref={discordCard} class="grid min-w-0 grid-cols-1 gap-4 p-5 md:p-6">
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 					<h3 class={stepTitle}>{m.who.discord.title}</h3>
 					<div bind:this={discordStatus} tabindex="-1" class="flex flex-wrap items-center gap-3 outline-none no-js:hidden">
@@ -704,7 +667,7 @@
 										{#if member.status === 'idle'}<circle cx="2.5" cy="2.5" r="3.5" class="fill-muted" />{:else if member.status === 'dnd'}<rect x="2" y="4" width="6" height="2" rx="1" class="fill-muted" />{/if}
 									</svg>
 								</span>
-								<span class="truncate">{member.name}<span class="sr-only">, {m.who.discord.status[member.status]}</span></span>
+								<span class="relative truncate">{member.name}<span class="sr-only">, {m.who.discord.status[member.status]}</span></span>
 							</li>
 						{/each}
 						{#if discord.online > discord.members.length}

@@ -47,9 +47,8 @@ Exact values live in `src/app.css`; `@theme inline` maps them to utilities such 
 | `--overlay`, `--shadow-card-color` | Dialog backdrop; `shadow-card` under floating surfaces |
 | `--led-cell`, `--led-red`, `--led-green`, `--led-off` | LED cells (same in both schemes) |
 | `--paper` / `--ink` | A depicted printed bin label |
-| `--night`, `--night-*` | Scheme-stable black photograph stages and the text, borders, links and red accent on them |
+| `--night`, `--night-*` | Black homepage header, hero and photograph stages and the text, borders, links and red accent on them |
 | `--steel`, `--steel-seam`, `--drawer`, `--drawer-edge` | The shelf graphic's cabinet steel and drawer fronts |
-| `--metal` | Plate behind the hero sign only |
 
 `--bg`, `--text` and `--yellow` remain aliases for document rules, shelf
 illustrations and brand artwork.
@@ -68,7 +67,7 @@ Rules:
 
 | Role | Face | Sizes (mobile → desktop) |
 |---|---|---|
-| Display headline | System sans 800, tracking −0.02em, line-height 1.02 | 2.5rem → 4.5rem (`clamp`) |
+| Homepage headline | System sans 800, tracking −0.04em, line-height 0.98 | 2rem → 6.5rem, sized to its column |
 | Operational page / section heading | `pageHeading` / `sectionHeading` from `#lib/ui.js` | 1.875 → 2.25rem / 1.25 → 1.5rem |
 | Section heading (h2) / sub-heading (h3) | System sans 700 / 650 | 1.5 → 2rem / 1.125 → 1.25rem |
 | Body | System sans 400, line-height 1.55 | 1rem → 1.0625rem, max `--measure` |
@@ -94,7 +93,7 @@ assistive technology; icon-only controls keep localized accessible names.
 
 ## 4. Layout
 
-- **Content width** 72rem, gutters 1.25rem (phone) / 2rem (≥ 48rem).
+- **Content width** 72rem (80rem on the homepage), gutters 1.25rem (phone) / 2rem (≥ 48rem).
 - **One tight radius scale** from `--radius` (2px): `sm`/`md`/`lg` for controls,
   chips, menus and tooltips; `xl` (4px) for cards, dialogs and photo frames. `default`,
   `outline` and `night` buttons are square. `rounded-full` only for inherently round
@@ -170,8 +169,6 @@ or suppresses it.
 - **Scroll-linked motion is homepage-only**, driven by native document scroll,
   reversing with it, with a still fallback for reduced motion or no
   `animation-timeline` support. The complete list:
-  - hero hand-over: the storefront drifts and darkens as it leaves, and the room opens
-    out from under the link strip while its quote rises;
   - bench photograph power-on (switches on like a CRT);
   - P2S printer rotation, plus a hover-follow tilt within its range;
   - soldering-iron movement from holder to board, with the withdrawn iron following
@@ -179,11 +176,10 @@ or suppresses it.
   - header scroll meter, a primary hairline filling along the header's bottom edge
     (`scroll-meter` in `app.css`), unlit without support, hidden for reduced motion.
 
-  CSS lives in `app.css` (`scroll-motion:` variant, the hand-over utilities, `power-on`). CSS owns the
+  CSS lives in `app.css` (`scroll-motion:` variant, `power-on`). CSS owns the
   reduced-motion fallback; details in [page-home.md](page-home.md). Nothing else moves with scroll.
 - **Anchors respect the header.** `scroll-padding-top` in `app.css` keeps anchors
-  and focus targets below it. New sticky surfaces update the `--header-h` math, unless nothing focusable can sit
-  under them (the homepage link strip, sticky only over the room photograph).
+  and focus targets below it. Account for any new sticky surface in the scroll padding.
 - **Never scroll the user programmatically**, except the skip link, focus moving to
   `#main` after navigation, and focusing the first invalid field. No
   `scrollIntoView` choreography, no global `scroll-behavior: smooth`. The shelf
@@ -238,7 +234,7 @@ Import from `#lib/components/ui/<component>/index.js`; use Tailwind for layout. 
 (`.btn`, `.input`, `.panel`, `.wrap`, `.section`, `.led`, …).
 
 **`#lib/ui.js` recipes** centralize repeated presentation: `pageContainer` (wide,
-admin and reading widths; `padding: 'page'`), `pageHeader`, `pageHeading`,
+home, admin and reading widths; `padding: 'page'`), `pageHeader`, `pageHeading`,
 `sectionHeading`, `lede`, `itemTitle`, `codeText`, `nameWrap`, `cardLink`,
 `formLayout`, `formGrid`, `formActions`, `formStatus`, `sheetBody` and `section`.
 They are classes, not wrappers: keep semantic HTML at the call site.
@@ -277,10 +273,10 @@ fields fold into a `Collapsible` that starts open when one has a value.
 
 **Buttons:** `default` is the primary, `outline` secondary, `ghost` quiet, `link`
 inline navigation in link blue (never brand red). `href` renders an anchor.
-Sizes are in [`ui/README.md`](../src/lib/components/ui/README.md); labels wrap. The primary is a
+Sizes are in [`ui/README.md`](../src/lib/components/ui/README.md); labels wrap. The default primary is a
 square **wireframe**: opaque 10% primary tint, primary hairline, `--primary-ink`
 sentence-case label and corner marks (also on `AlertDialog.Action`). `outline` is
-square without marks. Labels are never mono or capitalized. `variant="night"` is the primary on the `--night` hero and `night-outline` (square, hairline, no marks) its secondary.
+square without marks. Labels are never mono or capitalized. `variant="night"` is the solid red primary on the `--night` hero and `night-outline` (square, hairline, no marks) its secondary.
 One primary per region: submits and page-level create are `default`, row actions
 `size="sm"` `outline`, cancel and disclosure `ghost`. Buyer back links are `link`
 buttons with a leading arrow icon; admin detail pages rely on the breadcrumb.
@@ -395,7 +391,7 @@ confirm each focus ring is whole.
 
 | Use | File (`static/brand/`) |
 |---|---|
-| Header wordmark | `wordmark.svg`: lit segments only, up to 11rem wide (9rem on phones). `wordmark-light.svg` (same paths, light-theme fills) replaces it under `prefers-color-scheme: light` through `<picture>` |
+| Header wordmark | `wordmark.svg`: lit segments only, up to 11rem wide (9rem on phones). `wordmark-light.svg` (same paths, light-theme fills) replaces it under `prefers-color-scheme: light` through `<picture>` except on the always-dark homepage header |
 | Mark | `mark-square-{180,64}.png`: touch icon, favicon and footer/admin mark |
 
 The designer SVGs in `assets/brand/` are Inkscape sources, not served; see
@@ -417,14 +413,13 @@ needs verified rights for every use and crop; a credit alone is not enough.
   a `<figcaption>` naming the photographer, plus a source link when external.
 - **Sized for its slot.** `bun scripts/build-photos.ts` builds WebP derivatives into
   `static/photos/`, selected with `srcset`/`sizes`, in a CSS-sized box. A phone's
-  download stays ≤ 100 KB. Only the hero loads eagerly (`fetchpriority="high"`).
+  download stays ≤ 100 KB. Photographs load lazily. Reserve high priority for the circuit illustration.
 - **Text on a photograph needs a guaranteed dark field.** Text sits only over dark
   areas of night shots on `--night`; never a translucent veil or blur. Verify AA
   contrast at 360 and 1280.
-- **Two presentations.** A *stage* (hero, bench) is a full-width black band; the photo
+- **Two presentations.** A *stage* (bench) is a full-width black band; the photo
   is feathered in with Tailwind edge masks, and `scheme-night` points the ordinary
-  tokens at the night palette. A *figure* (the shelf) fills a `rounded-xl` night frame
-  close to the photo's aspect ratio. Use stages sparingly.
+  tokens at the night palette. Workshop, storefront and shelf figures use `rounded-xl` frames. Use stages sparingly.
 
 ## 7. Copy rules
 

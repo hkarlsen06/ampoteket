@@ -698,10 +698,13 @@ export const en: Messages = {
 		title: 'Ampoteket | The student-run electronics workshop at OsloMet',
 		description:
 			'Ampoteket is the electronics workshop at Pilestredet 35, run by students. Soldering stations, oscilloscopes, two 3D printers and a parts shelf you buy from yourself.',
+		nav: { label: 'On this page', workshop: 'Workshop', equipment: 'Equipment', shelf: 'Parts shelf', join: 'Get involved' },
 		hero: {
-			title: 'Solder, build and get your own parts',
-			lede: 'Soldering stations, oscilloscopes, two 3D printers and a shelf of parts, right in Pilestredet 35.',
-			parts: 'Browse parts catalog',
+			title: 'From idea',
+			accent: 'to circuit.',
+			lede: "Ampoteket is OsloMet's student-run electronics workshop. Solder, 3D print and pick up parts right off the shelf.",
+			parts: 'Parts catalog',
+			explore: 'See the workshop',
 			maintenance: 'The shop is closed for maintenance',
 			news: "What's on",
 			place: 'PS126 · Pilestredet 35',
@@ -713,7 +716,7 @@ export const en: Messages = {
 			hours: 'OsloMet opening hours',
 			hoursSource: 'https://student.oslomet.no/en/opening-hours',
 		},
-		/** The link strip right under the hero's first screen; brand names stay as written. */
+		/** The links beneath the circuit board; brand names stay as written. */
 		links: { label: 'Find us', discord: 'Discord', instagram: 'Instagram', maps: 'Google Maps', linkedin: 'LinkedIn' },
 		photos: {
 			storefront:
@@ -726,7 +729,7 @@ export const en: Messages = {
 				'The wall of parts drawers: blue cabinets of labelled, clear drawers full of components.'
 		},
 		about: {
-			title: 'What Ampoteket is',
+			title: 'The workshop',
 			body2:
 				"Work on your own projects, use equipment you don't have at home, and hang out with people building the same kind of thing.",
 			quote:
@@ -784,7 +787,7 @@ export const en: Messages = {
 		shelf: {
 			title: 'The parts shelf',
 			body1:
-				'Every part has its own drawer, with a label showing the part code and a QR code. That label is all you need to find the part again.',
+				'Each drawer has a label with a part code and a QR code.',
 			labelIntro: 'Example label:',
 			labelName: '22 kΩ',
 			steps: [

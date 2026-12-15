@@ -11,6 +11,7 @@ export const pageContainer = tv({
 	variants: {
 		width: {
 			wide: 'max-w-[var(--content-width)]',
+			home: 'max-w-7xl',
 			admin: 'max-w-[60rem]',
 			reading: 'max-w-[52rem]'
 		},

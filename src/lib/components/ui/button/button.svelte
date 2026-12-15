@@ -17,7 +17,7 @@
 				// Inline links: the link blue, like every other anchor; never brand red.
 				link: "text-link px-0 underline underline-offset-[0.15em] hover:decoration-2",
 				// The primary on the always-dark hero (`--night`), with the sign's red.
-				night: "border-[color-mix(in_oklab,var(--night-accent)_40%,transparent)] bg-[color-mix(in_oklab,var(--night-accent)_10%,var(--night))] text-night-accent hover:bg-[color-mix(in_oklab,var(--night-accent)_18%,var(--night))]",
+				night: "bg-night-accent text-night hover:bg-[color-mix(in_oklab,var(--night-accent)_85%,white)]",
 				// The secondary beside it: the night text colour, a hairline frame and no marks.
 				"night-outline": "border-[color-mix(in_oklab,var(--night-foreground)_35%,transparent)] bg-night text-night-foreground hover:bg-[color-mix(in_oklab,var(--night-foreground)_10%,var(--night))]",
 			},
@@ -75,7 +75,7 @@
 		{...restProps}
 	>
 		{@render children?.()}
-		{#if variant === "default" || variant === "night"}<Brackets class="-inset-px" />{/if}
+		{#if variant === "default"}<Brackets class="-inset-px" />{/if}
 	</a>
 {:else}
 	<button
@@ -87,6 +87,6 @@
 		{...restProps}
 	>
 		{@render children?.()}
-		{#if variant === "default" || variant === "night"}<Brackets class="-inset-px" />{/if}
+		{#if variant === "default"}<Brackets class="-inset-px" />{/if}
 	</button>
 {/if}

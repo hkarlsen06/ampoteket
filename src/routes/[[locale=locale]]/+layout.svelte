@@ -69,6 +69,8 @@
 
 	/** Current path with the locale prefix removed, so the picker can swap it. */
 	const bare = $derived(stripLocale(page.url.pathname));
+	const homeSections = ['workshop', 'equipment', 'shelf', 'join'] as const;
+	const home = $derived(bare === '/');
 	const privatePage = $derived(isPrivateRoute(page.route.id, page.url.pathname));
 	// Admin is its own workspace: the header keeps the wordmark and menu but drops the buyer
 	// links, and no public footer follows the page.
@@ -200,7 +202,7 @@
 
 <a class="absolute -top-25 left-[var(--gutter)] z-100 rounded-md bg-warning px-4 py-3 font-bold text-on-warning no-underline focus:top-3" href="#main">{m.header.skip}</a>
 
-<!-- Every header destination is a NavLink drawn by one of two snippets: an icon button with a
+<!-- The site links use one of two snippets: an icon button with a
      tooltip in the header row, or a full-width row in the menu. The current page is marked by
      shape, never colour alone: a 2 px bar under the icon, or an underlined label as in the language picker. -->
 {#snippet iconLink(link: NavLink, className = '')}
@@ -208,7 +210,7 @@
 		<Tooltip.Trigger>
 			{#snippet child({ props })}
 				<Button {...props} {...linkAttrs(link)} variant="ghost" size="icon-sm"
-					class="shrink-0 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 aria-[current=page]:after:bg-current {className}"
+					class="size-[44px] shrink-0 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 aria-[current=page]:after:bg-current {className}"
 					aria-label={link.name ?? (link.external ? `${link.label} ${m.newTab}` : link.label)}>
 					<span class="relative inline-flex" aria-hidden="true">
 						<Icon icon={link.icon} class="size-5" />
@@ -229,34 +231,46 @@
 	</li>
 {/snippet}
 
-<header class="site-header sticky top-0 z-40 bg-card" bind:this={headerEl}>
-	<div class={pageContainer({ class: "max-w-none px-5 flex min-h-[var(--header-h)] items-center gap-6 py-2 phone:gap-3 phone:py-1 no-js:flex-wrap" })}>
-		<a class="mr-auto inline-flex min-h-11 min-w-0 items-center rounded-md font-extrabold text-foreground no-underline" href={i18n.href('/')} aria-label={m.header.home}>
-			<picture>
-				<source media="(prefers-color-scheme: light)" srcset="/brand/wordmark-light.svg" />
-				<img class="h-auto w-44 phone:w-36" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
-			</picture>
-		</a>
-		<!-- Admin, then catalog and cart with no gap between them. Admin enters on the left once
-		     confirmed, so nothing else moves. On phones only the cart stays; the rest are menu rows.
-		     Discord and Instagram live in the homepage's link strip and the footer. -->
-		{#if !adminPage}
-		<Tooltip.Provider>
-			{#if showAdmin}{@render iconLink(links.admin, 'phone:hidden')}{/if}
-			{#if data.salesOpen}<div class="flex">{@render iconLink(links.catalog, 'phone:hidden')}{@render iconLink(links.cart, 'header-cart')}</div>{/if}
-		</Tooltip.Provider>
-		{/if}
+<header class={['site-header sticky top-0 z-40 bg-card', home && 'scheme-night @container no-js:contents']} bind:this={headerEl}>
+	<div class={pageContainer({ width: home ? "home" : "wide", class: [home ? "no-js:contents" : "max-w-none px-5", "flex min-h-[var(--header-h)] items-center gap-6 py-2 phone:gap-3 phone:py-1 no-js:flex-wrap"] })}>
+		<!-- Without JS the menu is always expanded. Keep only the top row sticky
+		     so a short screen can scroll past the rest of the links. -->
+		<div class={['contents', home && 'no-js:sticky no-js:top-0 no-js:z-40 no-js:flex no-js:min-h-[var(--header-h)] no-js:items-center no-js:gap-3 no-js:border-b no-js:bg-card no-js:px-[var(--gutter)] no-js:@container']}>
+			<a class="mr-auto inline-flex min-h-11 min-w-0 items-center rounded-md font-extrabold text-foreground no-underline" href={i18n.href('/')} aria-label={m.header.home}>
+				<picture>
+					{#if !home}<source media="(prefers-color-scheme: light)" srcset="/brand/wordmark-light.svg" />{/if}
+					<img class="h-auto w-44 phone:w-36" src="/brand/wordmark.svg" alt="Ampoteket" width="756" height="139" />
+				</picture>
+			</a>
+			{#if home}
+				<nav aria-label={m.home.nav.label} class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-base font-medium @min-[64rem]:flex">
+					{#each homeSections as section (section)}
+						<a class="inline-flex min-h-11 items-center text-night-foreground no-underline hover:underline hover:decoration-night-accent hover:underline-offset-8"
+							href={i18n.href('/') + '#' + section} onclick={() => menuOpen = false}>{m.home.nav[section]}</a>
+					{/each}
+				</nav>
+			{/if}
+			<!-- Admin, then catalog and cart with no gap between them. Admin enters on the left once
+			     confirmed, so nothing else moves. On phones only the cart stays; the rest are menu rows.
+			     Discord and Instagram live in the homepage's link strip and the footer. -->
+			{#if !adminPage}
+			<Tooltip.Provider>
+				{#if showAdmin}{@render iconLink(links.admin, 'phone:hidden')}{/if}
+				{#if data.salesOpen}<div class="flex">{@render iconLink(links.catalog, 'phone:hidden')}{@render iconLink(links.cart, 'header-cart')}</div>{/if}
+			</Tooltip.Provider>
+			{/if}
+		</div>
 		{#if buyerScanPage}<Scanner bind:this={scanner} config={data.convex} />{/if}
 		<!-- Desktop: a floating panel hanging from the header under the button. Phone: a full-width panel under the header bar. -->
 		<Collapsible.Root bind:open={menuOpen} class="relative flex phone:static no-js:contents">
 			<Collapsible.Trigger>
 				{#snippet child({ props })}
-					<Button {...props} variant="ghost" size="icon" class="menu-toggle no-js:hidden" bind:ref={menuButton} aria-label={m.header.menuToggle}>
+					<Button {...props} variant="ghost" size="icon" class="menu-toggle size-[48px] no-js:hidden" bind:ref={menuButton} aria-label={m.header.menuToggle}>
 						{#if menuOpen}<Icon icon={XIcon} class="size-5" aria-hidden="true" />{:else}<Icon icon={ListIcon} class="size-5" aria-hidden="true" />{/if}
 					</Button>
 				{/snippet}
 			</Collapsible.Trigger>
-			<Collapsible.Content forceMount id="site-menu" class="menu absolute top-[calc(50%+var(--header-h)/2+1px)] right-0 z-10 hidden w-64 rounded-lg border bg-card p-2 shadow-card data-[state=open]:block phone:inset-x-0 phone:top-full phone:w-auto phone:rounded-none phone:border-0 phone:px-[calc(var(--gutter)-0.75rem)] phone:pt-2 phone:pb-3 phone:shadow-none no-js:relative no-js:inset-auto no-js:block no-js:w-full no-js:rounded-none no-js:border-0 no-js:px-0 no-js:pt-2 no-js:pb-3 no-js:shadow-none">
+			<Collapsible.Content forceMount id="site-menu" class="menu absolute top-[calc(50%+var(--header-h)/2+1px)] right-0 z-10 hidden w-64 rounded-lg border bg-card p-2 shadow-card data-[state=open]:block phone:inset-x-0 phone:top-full phone:w-auto phone:rounded-none phone:border-0 phone:px-[calc(var(--gutter)-0.75rem)] phone:pt-2 phone:pb-3 phone:shadow-none no-js:relative no-js:inset-auto no-js:block no-js:w-full no-js:rounded-none no-js:border-0 {home ? 'no-js:px-[var(--gutter)]' : 'no-js:px-0'} no-js:pt-2 no-js:pb-3 no-js:shadow-none">
 			<Separator class="absolute inset-x-0 top-0 hidden no-js:block" />
 			<!-- Phone: catalog and Admin, which desktop has in the header row; then News, Calendar and Contact at every width. -->
 			{#if !adminPage}
@@ -278,7 +292,7 @@
 			<nav class={['relative flex items-center', !adminPage && 'mt-2 pt-2']} aria-label={m.header.language}>
 				{#if !adminPage}<Separator class="absolute inset-x-0 top-0" />{/if}
 				<Icon icon={TranslateIcon} class="mx-3 size-5" />
-				<ul class="m-0 flex list-none items-center gap-1 p-0">
+				<ul class="m-0 flex min-w-0 list-none flex-wrap items-center gap-1 p-0">
 					{#each locales as loc (loc)}
 						<li>
 							<Button
@@ -298,9 +312,9 @@
 		</Collapsible.Root>
 	</div>
 	<Separator />
-	{#if bare === '/'}
+	{#if home}
 		<!-- Homepage only: a hairline over the header's bottom edge that fills as the page scrolls. Decorative. -->
-		<span class="scroll-meter absolute inset-x-0 bottom-0 h-0.5 bg-primary motion-reduce:hidden" aria-hidden="true"></span>
+		<span class="scroll-meter no-js:hidden absolute inset-x-0 bottom-0 h-0.5 bg-primary motion-reduce:hidden" aria-hidden="true"></span>
 	{/if}
 </header>
 
