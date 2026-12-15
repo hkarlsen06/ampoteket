@@ -8,7 +8,7 @@ import { strict as assert } from 'node:assert';
 import { mkdir } from 'node:fs/promises';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../convex/_generated/api';
-import { captureFailure, fieldLabel, passwordLink, post, proofEnvironment, signIn as signInAs, type Email } from './web-proof/harness';
+import { captureFailure, fieldLabel, passwordLink, post, proofEnvironment, signIn as signInAs, waitForHydration, type Email } from './web-proof/harness';
 import { interceptConvex } from './web-proof/convex-socket';
 import { en } from '../src/lib/i18n/en';
 import { nb } from '../src/lib/i18n/nb';
@@ -71,6 +71,11 @@ export async function exerciseAdminHelp(options: AdminHelpOptions) {
 	const [staffMember] = await fixtures.rows<{ id: string }>('staff_members', membership);
 	const open = (path: string) => page.goto(`${origin}/en${path}`);
 	const signIn = (email: string, currentPassword = password) => signInAs(page, origin, email, currentPassword);
+	async function signOut() {
+		await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+		// Navigating before sign-out finishes can leave the old session in storage.
+		await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
+	}
 	async function helpVisible(name: string, visible: boolean) {
 		await visitor.goto(`${origin}/en/contact`);
 		const entry = visitor.getByRole('heading', { name, exact: true });
@@ -165,7 +170,7 @@ export async function exerciseAdminHelp(options: AdminHelpOptions) {
 	const signedInTimeout = { timeout: 30_000 };
 	await signIn(nonstaffEmail);
 	await expect(page.getByText(en.admin.noAccess, { exact: true })).toBeVisible(signedInTimeout);
-	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+	await signOut();
 	await signIn(staffEmail);
 	await expect(page.getByRole('heading', { name: en.admin.overview, exact: true })).toBeVisible(signedInTimeout);
 
@@ -249,10 +254,9 @@ export async function exerciseAdminHelp(options: AdminHelpOptions) {
 	await fixtures.patch('staff_members', membership, { is_active: true });
 	await expect(page.getByRole('heading', { name: en.admin.recoveryHeading, exact: true })).toBeVisible();
 	await expect(page.getByText(en.admin.revoked, { exact: true })).toHaveCount(0);
-	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+	await signOut();
 	await expect(page.getByLabel(fieldLabel('Email address'))).toBeVisible();
 	await expect(page.getByLabel(fieldLabel('Password'))).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
 	await expect(page.getByRole('heading', { name: en.admin.recoveryHeading, exact: true })).toHaveCount(0);
 	expect((await context.cookies(origin)).find((cookie) => cookie.name === '__Host-amp_checkout')?.value).toBe(checkoutCookie.value);
 
@@ -265,6 +269,7 @@ export async function exerciseAdminHelp(options: AdminHelpOptions) {
 			if (type === 'invite') await options.invite(email);
 			else {
 				await page.goto(`${origin}/en/admin/password?next=%2Fadmin`);
+				await waitForHydration(page);
 				await page.getByLabel(fieldLabel('Email address')).fill(email);
 				await page.getByRole('button', { name: 'Send password link', exact: true }).click();
 				await expect(page.getByText('If the account exists, you will receive an email with a password link.', { exact: true })).toBeVisible();
@@ -287,10 +292,10 @@ export async function exerciseAdminHelp(options: AdminHelpOptions) {
 			const signedIn = () => type === 'invite'
 				? page.getByRole('heading', { name: en.admin.overview, exact: true }) : page.getByText(en.admin.noAccess, { exact: true });
 			await expect(signedIn()).toBeVisible();
-			await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+			await signOut();
 			await signIn(email, changedPassword);
 			await expect(signedIn()).toBeVisible(signedInTimeout);
-			await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+			await signOut();
 			// The link is single-use.
 			await page.goto(link.href);
 			await page.getByRole('button', { name: 'Continue', exact: true }).click();

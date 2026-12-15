@@ -14,6 +14,8 @@ export function fieldLabel(text: string): RegExp {
 
 export async function signIn(page: Page, origin: string, email: string, password: string) {
 	await page.goto(`${origin}/en/admin/login`);
+	// The server-rendered form is enabled before Svelte handles its submit event.
+	await waitForHydration(page);
 	await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
 	await page.getByLabel(fieldLabel('Email address')).fill(email);
 	await page.getByLabel(fieldLabel('Password')).fill(password);
