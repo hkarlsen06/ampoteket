@@ -354,11 +354,11 @@
 				srcset={photoSrcset('workshop')} sizes="100vw" src="/photos/workshop-1280.webp" width="5425" height="3876" alt="" />
 		</div>
 		<div class="relative @container grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:gap-4">
-			<div class="grid min-w-0 justify-items-start gap-5 md:gap-7">
+			<div class="grid min-w-0 grid-cols-1 justify-items-start gap-5 md:gap-7">
 				<p class="max-w-[15em] text-[clamp(1.625rem,10vw,2.5rem)] leading-[1.05] tracking-[-0.045em] text-balance md:text-[clamp(1.625rem,3.15vw,4rem)]">{m.hero.lede}</p>
 				<div class={[formActions, 'w-full phone:gap-2']}>
 					{#if data.salesOpen}
-						<Button variant="night" class="justify-between gap-4 px-3 phone:grow md:gap-10 md:px-5 lg:min-h-14 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowUpRightIcon} class="size-5" weight="bold" /></Button>
+						<Button variant="night" class="justify-between gap-4 px-3 wrap-anywhere phone:grow md:gap-10 md:px-5 lg:min-h-14 [-webkit-touch-callout:none]" href={i18n.href('/p')} onpointerdown={startHold} onpointerup={cancelHold} onpointerleave={cancelHold} onpointercancel={cancelHold} oncontextmenu={(event) => event.preventDefault()} onclick={(event) => { if (held) { event.preventDefault(); held = false; } }}>{m.hero.parts}<Icon icon={ArrowUpRightIcon} class="size-5 @max-[12rem]:hidden" weight="bold" /></Button>
 						<Button variant="night-outline" class="hidden grow justify-between px-3 no-js:hidden phone:inline-flex" aria-label={i18n.m.scanner.open} aria-haspopup="dialog" data-scanner-dock={scanDocked || undefined} bind:ref={scanDock} onclick={openScanner}>{i18n.m.scanner.action}<Icon icon={QrCodeIcon} class="size-5" /></Button>
 					{:else}
 						<Badge variant="outline" class="min-h-11 h-auto gap-2 border-transparent px-0 text-base"><Icon icon={ClockIcon} />{m.hero.maintenance}</Badge>
