@@ -1,6 +1,6 @@
 /**
  * Product master data: products, categories, specification definitions and
- * values (datamodell.md Appendix A). All writes are audited.
+ * values (convex/schema.ts). All writes are audited.
  *
  * A product command (metadata plus its specification changes) is one
  * transaction. Edits compare against the values the editor showed: the

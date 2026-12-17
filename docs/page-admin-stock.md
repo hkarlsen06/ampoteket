@@ -220,7 +220,7 @@ scrolls in short viewports.
   keeping Min. A range needs both bounds with Max strictly higher, otherwise the save
   stops on the field with its message; clearing both removes the value. A saved range
   opens as one. It is stored as `number_value` and `number_max`
-  ([datamodell.md](datamodell.md#product_attributes)); the unlikely-value warning checks
+  (`product_attributes` in `convex/schema.ts`); the unlikely-value warning checks
   both bounds. A dual rating (250 VAC and 400 VDC) is two fields, «Vekselspenning» /
   "AC voltage" (`voltage_ac`) and Voltage, not a range.
 - Missing definitions are created through `products.createDefinition` with their stable

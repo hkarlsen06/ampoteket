@@ -20,7 +20,7 @@ yellow on its cabinet's face;
 specifications and datasheet link. Unknown values stay absent. Zero and negative
 balances explain that physically found parts can still be added.
 
-A borrow-only product (no price, [datamodell.md](datamodell.md#products)) shows a
+A borrow-only product (no price, `products` in `convex/schema.ts`) shows a
 «Kun utlån» badge where the price would be and a one-line note that it is not for sale
 and should be put back, instead of the quantity form. The scanner shows the same badge
 and note, with only «Skann» in its footer.
@@ -106,13 +106,6 @@ unavailable, with a retry. Cancel reads and listeners when leaving.
   Enter/Space selects. Cells are at least 24 CSS px; dense grids pan in the named shelf
   viewport (design system §4.2).
 
-## 5. Admin shortcuts (not built)
-
-Signed-in admins are meant to get shortcuts to edit, adjust, count and move, working on
-admin screens with their own Convex Auth session. Public layout and data stay the same;
-no checkout server key, staff record, cost or history enters the public load. Membership, not client
-visibility, authorizes.
-
-## 6. Acceptance
+## 5. Acceptance
 
 `./scripts/test-web.sh --shop`; executed results in [VALIDATION.md](../VALIDATION.md).

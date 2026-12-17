@@ -1,4 +1,4 @@
-// Newsroom and event calendar (docs/page-news.md, datamodell.md §10).
+// Newsroom and event calendar (docs/page-news.md, datamodell.md §9).
 import { beforeEach, describe, expect, test } from 'bun:test';
 import type { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../convex/_generated/api';

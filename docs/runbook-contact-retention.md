@@ -3,9 +3,7 @@
 Buyers may leave an optional contact detail with a checkout. On an unconfirmed
 checkout it is deleted 90 × 24 hours after the checkout was made. Confirmed
 checkouts are outside this rule; staff erase those on request. Checkouts, sales
-and stock history are kept. Until the cutover ([cutover runbook](runbook-cutover.md))
-production runs on Supabase, where this was a manual procedure (git history,
-`git show b83c41e:docs/runbook-contact-retention.md`).
+and stock history are kept.
 
 ## Automatic clearing
 

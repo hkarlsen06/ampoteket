@@ -1,6 +1,6 @@
 /**
  * Cabinets and drawers on the shelf wall (datamodell.md §10 "Shelf layouts and
- * storage", Appendix A `cabinets`/`bins`). Row 1 is the bottom, column 1 the left.
+ * storage"; `cabinets` and `bins` in convex/schema.ts). Row 1 is the bottom, column 1 the left.
  *
  * Placement rules that were triggers in PostgreSQL are checked here before
  * every write: a live drawer fits its live cabinet and overlaps no other live

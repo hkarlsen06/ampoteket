@@ -36,7 +36,7 @@
 		type AdminArticle, type AdminEvent, type ArticleWrite, type EventWrite, type ImageRef, type NewsCommand, type PreparedImage
 	} from '#lib/admin-news.js';
 
-	// One editor for an article, its event, or both (docs/page-admin-news.md). The event row
+	// One editor for an article, its event, or both (docs/page-news.md). The event row
 	// owns the link, so linking, unlinking and creating both happen in one amp_save_news call.
 	const fieldId = $props.id();
 	const i18n = getI18n(); const admin = getAdminContext(); const m = $derived(i18n.m.adminNews);

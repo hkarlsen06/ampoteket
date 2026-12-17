@@ -1,6 +1,6 @@
 /**
  * Stock adjustments, withdrawals, linked corrections and counts
- * (datamodell.md §5, §8, §10). Each command is one mutation: every check runs
+ * (datamodell.md §5, §8, §10 command rules). Each command is one mutation: every check runs
  * before any write, and an error rolls everything back.
  */
 import { v } from 'convex/values';
