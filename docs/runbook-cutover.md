@@ -77,8 +77,8 @@ Delete the export afterwards.
    line stops the cutover: go to §5.
 5. **Merge.** On the migration branch: set `PUBLIC_CONVEX_URL` in `wrangler.jsonc`
    to the production URL, keep `SALES_OPEN` `"false"`, and rewrite the
-   [Current state](../AGENTS.md#current-state) rows for Site, Hosted database
-   (now Convex: deployment name, region, import date and counts) and Email
+   [Live state](../VALIDATION.md#live-state) rows for Hosted database
+   (now Convex: deployment name, region, import date) and Email
    (Convex sends invitations and resets through Resend). Rebase onto `main`,
    fast-forward `main`, push. Validation runs, then Deploy pushes the Convex
    functions (unchanged) and publishes the Worker.

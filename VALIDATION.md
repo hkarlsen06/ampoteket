@@ -6,7 +6,7 @@ below. Past runs live in git history, not here. Replace a row when you rerun it;
 not append a diary.
 
 The backend moved from Supabase (PostgreSQL) to Convex. Hosted status is owned by
-[Current state](AGENTS.md#current-state), with the migration procedure in
+[Live state](#live-state) below, with the migration procedure in
 [runbook-cutover.md](docs/runbook-cutover.md).
 Evidence that only described the PostgreSQL implementation (migration hashes, SQL
 suites, PostgREST regressions, restore rehearsals, browser modes against a local
@@ -17,11 +17,23 @@ CI (`.github/workflows/database.yml`) runs check, lint, unit tests and
 `admins`, `scanner`, `labels`, `statistics` and `news` browser modes. The results below
 distinguish local runs, CI and hosted verification.
 
+## Live state
+
+What the code and config cannot say. Replace a row when it changes, and move its date with it. Deploy chain, `SALES_OPEN` and secrets are in `wrangler.jsonc`, `.github/workflows/deploy.yml` and [runbook-deploy.md](docs/runbook-deploy.md).
+
+| Area | State | As of |
+| --- | --- | --- |
+| Hosted database | Convex project `ampoteket`, production deployment `useful-bass-249` (EU West, Ireland), holds real data, imported from Supabase on 2026-10-17 and verified against the export. The development deployment is `rosy-ostrich-835`. Read-only checks are fine; writes, imports and deletions only at the owner's explicit request. | 2026-10-17 |
+| Rollback copy | The Supabase project `mqzcbdorjuefefzvuefa` (Stockholm) was paused on 2026-10-17 and is the rollback copy ([runbook-cutover.md §5](docs/runbook-cutover.md#5-rollback)). Deleting it is a separate owner decision. | 2026-10-17 |
+| Email | Convex Auth and the Worker send through Resend as `Ampoteket <noreply@notify.ampoteket.no>`; the domain is verified. No invitation or reset through Convex, no buyer receipt, and no DKIM/SPF alignment of a real message has been checked yet. | 2026-10-17 |
+| Operator | The primary operator for account access, backups and contact retention is `hkarlsen06`. An independent backup operator, accepted recovery targets, storage and schedules are open. | 2026-10-17 |
+| Branch protection | `main` requires no status checks (owner's choice, so the owner can push straight to `main`), requires linear history and blocks force pushes and deletion. Deploy still waits for Validation to pass. Vulnerability alerts, automated security fixes, secret scanning and push protection are on. | 2026-10-04 |
+
 ## Executed checks
 
 | Check | Last run | Result | Covers |
 | --- | --- | --- | --- |
-| Convex cutover | 2026-10-17 | PASS | Real-data import rehearsed on the development deployment, then imported into production and compared with the export, including every product balance and the stock projection. The owner signed in on the live site with an imported password. Deployment and import details: [Current state](AGENTS.md#current-state) |
+| Convex cutover | 2026-10-17 | PASS | Real-data import rehearsed on the development deployment, then imported into production and compared with the export, including every product balance and the stock projection. The owner signed in on the live site with an imported password. Deployment and import details: [Live state](#live-state) |
 | `./scripts/test-convex.sh` | 2026-11-03 | PASS, 42 tests in 10 files | Disposable local Convex backend with `convex/` deployed and type-checked; `tests/convex/` through the native client: accounts (invitation link and sign-in, failed email retry, alike refusals, no self-deactivation, maintainer grant and revoke), statistics (registered sales, per-line rounding, attention order), checkout (Worker key only, frozen prices, exactly-once confirmation, recovery, contact erasure and 90-day retention), concurrency (stale counts, duplicate confirmations, duplicate request IDs, many sales of one product, mutual deactivation), the Supabase import, orders, seed, catalogue discovery (positive stock only, category mixing, complete paging, search/filter compatibility and sell-outs at or before the cursor), shelf and help contacts, news (an article and its event saved together, retry-safe and revision-guarded saves under overlap, permanent unique slugs, one event per article, drafts and their images private, unpublishing takes images down, feed and calendar cursors, input and image checks, bylines and image markers that must name the article's own images, staff-only writes), stock (counts, steps, idempotent retries, corrections, projection equals ledger, count batches, non-staff refusal) |
 | `./scripts/test-web.sh` and all 12 modes (`--shop`, `--checkout`, `--scanner`, `--admin`, `--admins`, `--statistics`, `--labels`, `--shelf`, `--orders`, `--drafts`, `--admin-help`, `--sidebar`) | 2026-10-17 | PASS, every mode in one sequential sweep; `--admins` then 4 more consecutive passes after the refresh-abort fix | The built Worker over trusted HTTPS against a disposable Convex backend in Firefox (WebKit too for the scanner): sign-in, refresh and revocation, the whole shop and checkout (exactly-once registration, staff recovery racing the buyer, lost responses), invitations and resets through the emailed single-use link, every admin screen including labels PDFs with decoded QR codes, counts, orders and statistics, at phone and desktop widths in both locales and themes |
 | `./scripts/test-web.sh --news` | 2026-10-30 | PASS | The built Worker against a disposable Convex backend in Firefox: one editor creates an article and its event with a re-encoded image placed between two paragraphs from the cursor, dragged below the text with the mouse and moved back with its button, the byline filled from the account, a link and a tagged volunteer; a save whose response is lost is resent unchanged and stored once; `/en/news`, the article (byline, image loaded between the paragraphs, link, person), the month calendar, the event and the editor at 360 and 1280 px without horizontal scroll; the image endpoint's type and cache headers; unpublishing answers 404 for both pages and the image. Text-only article cards in both locales and colour schemes at 360, 768 and 1280 px, news before events on phones and beside a narrower events column on desktop, keyboard navigation to the article, and a mixed photo/text feed in both schemes at 360 and 1280 px; no horizontal overflow. `bun run check`, `bun run check:scripts` and `bun run lint` passed |

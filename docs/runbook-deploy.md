@@ -3,9 +3,9 @@
 Releasing and operating production: the Cloudflare Worker `ampoteket` in front of
 the Convex production deployment. Hosted changes need an explicit deployment
 decision; all other work stays local and disposable. The one-time move from
-Supabase is owned by the [cutover runbook](runbook-cutover.md); until it has run,
-production still uses Supabase, and its connection and migration procedures are in
-git history (`git show b83c41e:docs/runbook-deploy.md`).
+Supabase is owned by the [cutover runbook](runbook-cutover.md). The Supabase-era
+connection and migration procedures are in git history
+(`git show b83c41e:docs/runbook-deploy.md`).
 
 ## 1. Prepare the exact release
 
@@ -214,7 +214,7 @@ GitHub environment `production` with two secrets:
 - `CONVEX_DEPLOY_KEY`: the production deploy key of the Convex deployment that
   `PUBLIC_CONVEX_URL` names.
 
-A failed deploy can be retried from the Actions tab with **Re-run jobs**. The
+Validation takes about six minutes and Deploy follows it; wait with `gh run watch` instead of polling. A failed deploy can be retried from the Actions tab with **Re-run jobs**. The
 Cloudflare Git integration (Workers Builds) is disconnected; do not reconnect it,
 since it also builds every branch as a preview without production settings. A bare
 `wrangler deploy` ships the top-level, var-less config. To deploy by hand, with

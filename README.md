@@ -10,7 +10,7 @@ Bun, shadcn-svelte and Tailwind CSS 4. Norwegian at `/`, English at `/en`.
 
 **Status:** live at `ampoteket.no` on Convex since the 2026-10-17 cutover
 ([runbook-cutover.md](docs/runbook-cutover.md)). What is live right now is in
-[AGENTS.md](AGENTS.md#current-state); [VALIDATION.md](VALIDATION.md) lists what has
+[VALIDATION.md](VALIDATION.md#live-state), which also lists what has
 been run and which launch checks are still open.
 
 ## Access for maintainers
@@ -150,7 +150,7 @@ and `scripts/home-soldering-proof.ts` (`bun scripts/<name>`).
 
 Read [datamodell.md](docs/datamodell.md) first; `convex/schema.ts` and the
 functions win over any doc. The rules for backend work are in
-[AGENTS.md](AGENTS.md#tooling). Afterwards, add or update the case in
+[convex/AGENTS.md](convex/AGENTS.md). Afterwards, add or update the case in
 `tests/convex/`, run `./scripts/test-convex.sh` and update
 [VALIDATION.md](VALIDATION.md).
 

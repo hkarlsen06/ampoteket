@@ -2,9 +2,9 @@
 
 Start here. This page explains what the system does and how it is put together.
 Rules for one area live in the document listed for it in
-[§11](#11-where-to-read). What is live right now (deploy, sales open or closed, hosted data) is in
-[AGENTS.md](../AGENTS.md#current-state). What has been tested, and what is still
-open before launch, is in [VALIDATION.md](../VALIDATION.md).
+[§10](#10-where-to-read). What is live right now (hosted data, rollback copy, email, operators), what has
+been tested, and what is still open before launch are in
+[VALIDATION.md](../VALIDATION.md).
 
 ## 1. What Ampoteket is
 
@@ -47,7 +47,7 @@ receipts, post corrections and withdrawals with a reason, run counts and erase
 buyer contact details on request.
 Active admins also invite and deactivate other admins from `/admin/admins`.
 New admins set their password from the invitation email. The existing admins and
-their passwords move to Convex in the cutover import
+their passwords moved to Convex in the cutover import on 2026-10-17
 ([runbook-cutover.md](runbook-cutover.md)).
 
 ## 3. Architecture
@@ -189,22 +189,7 @@ Payment verification, refunds and returns, reservations, customer accounts, othe
 currencies, lot or serial tracking, stock for one product in several places,
 purchase approvals, multi-person counts and offline registration.
 
-## 10. Repository layout
-
-```text
-src/routes/[[locale=locale]]/   pages (Norwegian at /, English at /en)
-src/lib/                        components, API clients, domain logic, unit tests
-src/lib/i18n/{nb,en}.ts         all UI text
-convex/                         backend: schema.ts, functions per area, crons, Auth
-convex/lib/                     shared rules: decimals, audit, ledger, access, commands
-tests/convex/                   backend tests (scripts/test-convex.sh)
-scripts/                        dev launcher, seeds, test runners, browser proofs
-static/                         served files (fonts, photos, models, brand)
-assets/                         sources for static/ (photos and models in Git LFS)
-docs/                           the documents listed in §11
-```
-
-## 11. Where to read
+## 10. Where to read
 
 Read the document for the area you are changing, not the whole set.
 
