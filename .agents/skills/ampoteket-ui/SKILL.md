@@ -1,6 +1,6 @@
 ---
 name: ampoteket-ui
-description: Load before changing any page, component, style or copy in ampoteket: layout, tokens, i18n, accessibility, payment and stock display rules.
+description: "Load before changing any page, component, style or copy in ampoteket: layout, tokens, i18n, accessibility, payment and stock display rules."
 ---
 
 # Ampoteket UI
