@@ -436,7 +436,7 @@ export const nb = {
 		signInTitle: 'Logg inn | Admin | Ampoteket', email: 'E-postadresse', password: 'Passord', forgotPassword: 'Glemt passord?',
 		signInErrors: {
 			invalid: 'Kunne ikke logge inn. Sjekk e-postadressen og passordet og prøv igjen.',
-			unavailable: 'Innloggingen svarer ikke akkurat nå. Sjekk nettforbindelsen og prøv igjen.'
+			unavailable: 'Innloggingen virker ikke akkurat nå. Prøv igjen om litt.'
 		},
 		passwordTitle: 'Passord | Admin | Ampoteket', passwordHeading: 'Sett opp eller tilbakestill passord',
 		newPassword: 'Nytt passord', passwordHint: 'Minst 8 tegn.', repeatPassword: 'Gjenta nytt passord', savePassword: 'Lagre passord', sendReset: 'Send passordlenke',

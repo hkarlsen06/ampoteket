@@ -75,7 +75,7 @@ Staff sign in with individual email/password Convex Auth accounts
 (`convex/auth.ts`). Sign-up is refused; accounts exist only through an invitation
 from active staff. Active admins manage access at `/admin/admins` (§5.9).
 Setting a password uses a single-use emailed link: `passwords.checkLink` checks it
-before the form, and `passwords.complete` sets the password with the link token,
+before the form, and `passwords.set` sets the password with the link token,
 not with a session. It returns the account email, and the page signs in with the
 new password.
 Signed-out admin visits redirect (replacing history) to the same locale's
@@ -97,7 +97,7 @@ Auth account. Admins cannot deactivate themselves.
 
 | Caller | Credential | Allowed |
 |---|---|---|
-| Public visitor | none | `catalog.page`, `catalog.product`, `catalog.facets`, `catalog.shelfMap` and `catalog.helpDirectory` (published contacts only); `session.signIn`, `passwords.requestReset`, and `passwords.checkLink`/`passwords.complete` with a link token |
+| Public visitor | none | `catalog.page`, `catalog.product`, `catalog.facets`, `catalog.shelfMap` and `catalog.helpDirectory` (published contacts only); `session.signIn`, `passwords.requestReset`, and `passwords.checkLink`/`passwords.set` with a link token |
 | Signed-in non-staff | own Convex Auth session | Same as public. `members.me` returns `membership: null`; every staff function rejects with `STAFF_REQUIRED` |
 | Staff | own Convex Auth session | Every staff function (`requireStaff` in `convex/lib/staff.ts`): staff reads, audited master-data edits, stock, order and count commands, checkout recovery and contact erasure, and audited membership management. Ledger rows and audit images are written only by the backend's own helpers. Optional contacts are staff-only and erasable |
 | Website backend ("Worker") | `CHECKOUT_SERVER_KEY`, server-side only | Public reads and the three guest checkout functions `checkout.prepare`, `checkout.get` and `checkout.confirm`; no staff identity |

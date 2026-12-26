@@ -60,4 +60,11 @@ describe.skipIf(!enabled)('concurrency', () => {
 		expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
 		expect(JSON.stringify(results.find((r) => r.status === 'rejected'))).toContain('STAFF_REQUIRED');
 	});
+
+	test('parallel password guesses each use an attempt', async () => {
+		const member = await staff();
+		const begin = () => internal('mutation', 'session:beginAttempt', { email: member.email });
+		const results = await Promise.all(Array.from({ length: 15 }, begin));
+		expect(results.filter((r) => r !== null)).toHaveLength(10);
+	});
 });
