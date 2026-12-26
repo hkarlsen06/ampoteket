@@ -9,6 +9,7 @@ const exempt = new Set(['convex/lib/audit.ts', 'convex/migration.ts', 'convex/se
 /** Reviewed direct patches and deletes per file; each targets a table that is not audited. */
 const reviewed: Record<string, number> = {
 	'convex/passwords.ts': 4, // password_tokens, authAccounts, users
+	'convex/session.ts': 2, // authRateLimits
 	'convex/retention.ts': 1, // checkout_contacts (audited as CONTACT_CLEARED)
 	'convex/checkout.ts': 1, // checkout_contacts (audited as CONTACT_CLEARED)
 	'convex/members.ts': 2, // users.auth_user_id (invitation and maintainer grant)
