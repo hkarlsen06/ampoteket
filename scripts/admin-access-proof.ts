@@ -86,9 +86,9 @@ try {
 		// The password page's calls: check the link, then set the password, which consumes it.
 		const token = invitationToken(command.email, locale), guest = client();
 		assert.deepEqual(await guest.query(api.passwords.checkLink, { token }), { valid: true });
-		assert.deepEqual(await guest.mutation(api.passwords.complete, { token, password }), { email: command.email });
+		assert.deepEqual(await guest.action(api.passwords.set, { token, password }), { email: command.email });
 		assert.deepEqual(await guest.query(api.passwords.checkLink, { token }), { valid: false });
-		await denied(() => guest.mutation(api.passwords.complete, { token, password }), 'INVALID_PASSWORD_LINK');
+		await denied(() => guest.action(api.passwords.set, { token, password }), 'INVALID_PASSWORD_LINK');
 		const signedIn = await login(command.email);
 		assert.equal(signedIn.userId, pending.authUserId, 'Invitation retains the created Auth identity');
 		const active = (await readAdminMembers(signedIn)).find(member => member.id === invitedId);

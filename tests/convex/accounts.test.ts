@@ -38,9 +38,9 @@ describe.skipIf(!enabled)('accounts', () => {
 		expect(list.find((m) => m.email === email)).toMatchObject({ isActive: true, emailConfirmed: false });
 		// Opening the link consumes nothing; setting the password does.
 		expect(await guest().query(api.passwords.checkLink, { token })).toEqual({ valid: true });
-		expect(await rejected(guest().mutation(api.passwords.complete, { token, password: 'short' }))).toBe('PASSWORD_TOO_SHORT');
-		expect(await guest().mutation(api.passwords.complete, { token, password: 'a long new password' })).toEqual({ email });
-		expect(await rejected(guest().mutation(api.passwords.complete, { token, password: 'another password' }))).toBe('INVALID_PASSWORD_LINK');
+		expect(await rejected(guest().action(api.passwords.set, { token, password: 'short' }))).toBe('PASSWORD_TOO_SHORT');
+		expect(await guest().action(api.passwords.set, { token, password: 'a long new password' })).toEqual({ email });
+		expect(await rejected(guest().action(api.passwords.set, { token, password: 'another password' }))).toBe('INVALID_PASSWORD_LINK');
 		const member = await signedIn(email, 'a long new password');
 		expect((await member.query(api.members.me, {}))?.membership?.displayName).toBe('Ny frivillig');
 		expect((await inviter.client.query(api.members.list, {})).find((m) => m.email === email)?.emailConfirmed).toBe(true);
@@ -70,9 +70,47 @@ describe.skipIf(!enabled)('accounts', () => {
 		expect(await guest().action(api.passwords.requestReset, { email: member.email, locale: 'nb' })).toBeNull();
 		expect(outbox).toHaveLength(1);
 		const token = linkIn(outbox[0].html).searchParams.get('token_hash')!;
-		await guest().mutation(api.passwords.complete, { token, password: 'my reset password' });
+		await guest().action(api.passwords.set, { token, password: 'my reset password' });
 		await signedIn(member.email, 'my reset password');
 		expect(await rejected(guest().action(api.session.signIn, { email: member.email, password: member.password }))).toBe('INVALID_CREDENTIALS');
+	});
+
+	test('a password comparison slower than the one second a mutation may take still signs in', async () => {
+		const member = await staff();
+		// Cost 15 is 32 times the work of a real hash, standing in for Convex's slower hosted runtime.
+		await internal('mutation', 'fixtures:patch', { table: 'authAccounts', where: { providerAccountId: member.email }, changes: { secret: '$2b$15$mx6Gi2JFGyswl3NDTGTFPOfJfcMk0R.XuUJS1/aucrOl5nQ2dCnkW' } });
+		await signedIn(member.email, 'a slow old password');
+	});
+
+	test('ten failed attempts lock the account, even with the right password; a successful sign-in clears them', async () => {
+		const member = await staff(), other = await staff('Other');
+		const attempt = (password: string, email = member.email) => guest().action(api.session.signIn, { email, password });
+		for (let i = 0; i < 3; i++) expect(await rejected(attempt('wrong password!'))).toBe('INVALID_CREDENTIALS');
+		await attempt(member.password);
+		for (let i = 0; i < 9; i++) expect(await rejected(attempt('wrong password!'))).toBe('INVALID_CREDENTIALS');
+		await attempt(member.password);
+		for (let i = 0; i < 10; i++) expect(await rejected(attempt('wrong password!'))).toBe('INVALID_CREDENTIALS');
+		expect(await rejected(attempt(member.password))).toBe('INVALID_CREDENTIALS');
+		await attempt(other.password, other.email);
+	});
+
+	test('a page still open from before the deploy can set a password through the old mutation', async () => {
+		const member = await staff();
+		await guest().action(api.passwords.requestReset, { email: member.email, locale: 'nb' });
+		const token = linkIn(outbox[0].html).searchParams.get('token_hash')!;
+		expect(await guest().mutation(api.passwords.complete, { token, password: 'my reset password' })).toEqual({ email: member.email });
+		await signedIn(member.email, 'my reset password');
+	});
+
+	test('one password link used twice at once sets one password; a sign-in that compared the replaced hash is refused', async () => {
+		const member = await staff();
+		const attempt = await internal<{ accountId: string; secret: string }>('mutation', 'session:beginAttempt', { email: member.email });
+		await guest().action(api.passwords.requestReset, { email: member.email, locale: 'nb' });
+		const token = linkIn(outbox[0].html).searchParams.get('token_hash')!;
+		const results = await Promise.allSettled(['first new password', 'second new password'].map((password) => guest().action(api.passwords.set, { token, password })));
+		expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+		expect(JSON.stringify(results.find((r) => r.status === 'rejected'))).toContain('INVALID_PASSWORD_LINK');
+		expect(await internal('mutation', 'session:acceptAttempt', attempt)).toBeNull();
 	});
 
 	test('nobody deactivates themselves; a resend cannot revive a revoked member', async () => {
@@ -98,7 +136,7 @@ describe.skipIf(!enabled)('maintainer recovery', () => {
 		expect(String(await internal('mutation', 'members:grantStaffAccess', { email, displayName: 'First admin' }).catch((e) => e))).toContain('STAFF_ALREADY_ACTIVE');
 		await guest().action(api.passwords.requestReset, { email, locale: 'nb' });
 		const token = linkIn(outbox[0].html).searchParams.get('token_hash')!;
-		await guest().mutation(api.passwords.complete, { token, password: 'first admin password' });
+		await guest().action(api.passwords.set, { token, password: 'first admin password' });
 		const first = await signedIn(email, 'first admin password');
 		expect((await first.query(api.members.me, {}))?.membership?.id).toBe(staffId);
 		await internal('mutation', 'members:revokeStaffAccess', { email });

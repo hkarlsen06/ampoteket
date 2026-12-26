@@ -44,7 +44,7 @@
 		event.preventDefault(); if (!admin.client || busy || !verifiedToken) return;
 		if (password !== repeat) { status = 'mismatch'; return; } busy = true; status = 'idle';
 		try {
-			const account = await admin.client.mutation(api.passwords.complete, { token: verifiedToken, password });
+			const account = await admin.client.action(api.passwords.set, { token: verifiedToken, password });
 			verifiedToken = null;
 			await admin.signIn(account.email, password);
 			password = ''; repeat = ''; status = 'saved';

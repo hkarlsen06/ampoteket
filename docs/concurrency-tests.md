@@ -83,7 +83,9 @@ Automated against a disposable backend:
   once and `members.me` shows no membership; a wrong password and an unknown
   address both give `INVALID_CREDENTIALS`; invitation and reset links are
   single-use; the public shelf map and volunteer directory need no session and show
-  only published contacts; the imported bcrypt password still signs in.
+  only published contacts; the imported bcrypt password still signs in; parallel
+  password guesses each use one of the 10 attempts, and one password link used twice at
+  once sets one password.
 - `./scripts/test-web.sh` (the boundary proof, `scripts/web-proof/run.ts`): real
   password sign-in in Firefox with sign-up impossible, non-staff denial, token
   refresh across a reload, catalog reads in the browser and through a disposable

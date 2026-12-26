@@ -327,7 +327,7 @@ Password links and sign-in:
   `INVALID_EMAIL` refuses an empty or over-long address; `RATE_LIMITED` applies
   above 20 requests per minute overall or 1 per minute per address.
 - `passwords.checkLink({ token })` returns `{ valid }` and consumes nothing.
-  `passwords.complete({ token, password })` sets the password, consumes the link,
+  `passwords.set({ token, password })` (action) sets the password, consumes the link,
   marks the email confirmed and returns `{ email }`, so the page signs in at once.
   It raises `PASSWORD_TOO_SHORT` (under 8 characters), `PASSWORD_TOO_LONG` (over
   72 bytes) or `INVALID_PASSWORD_LINK` (used, expired or unknown).
